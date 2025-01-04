@@ -1,0 +1,52 @@
+﻿@model IEnumerable<SchoolManagementSystem2.Models.DirectChat>
+@foreach(var item in Model)
+{
+   @if(item.Message=="")
+   {
+        <div class="direct-chat-msg">
+            <div class="direct-chat-infos clearfix">
+                <span class="direct-chat-name float-left">@item.TeacherName</span>
+            </div>
+            
+            @if (item.TeacherImage == "")
+            {
+                <img class="direct-chat-img" src="/dist/img/Avtar.jpg" alt="message user image">
+
+            }
+            else
+            {
+                <img class="direct-chat-img" src="@("/dist/img/"+item.TeacherImage)" alt="message user image">
+
+            }
+            
+        </div>
+   }
+   else
+   {
+        <div class="direct-chat-msg">
+            <div class="direct-chat-infos clearfix">
+                 <span class="direct-chat-name float-left">@item.TeacherName</span>
+                <span class="direct-chat-timestamp float-right">@item.DOB</span>
+            </div>
+            <!-- /.direct-chat-infos -->
+            @if (item.TeacherImage == "")
+            {
+                <img class="direct-chat-img" src="/dist/img/Avtar.jpg" alt="message user image">
+
+            }
+            else
+            {
+                <img class="direct-chat-img" src="@("/dist/img/"+item.TeacherImage)" alt="message user image">
+
+            }
+            <!-- /.direct-chat-img -->
+            <div class="direct-chat-text">
+                @item.Message
+            </div>
+           @* <div class="direct-chat-text" id="MessageList">
+                
+            </div>*@
+            <!-- /.direct-chat-text -->
+        </div>
+   }
+}

@@ -1,0 +1,66 @@
+﻿@model SchoolManagementSystem2.Models.Subject
+
+
+<div class="content-wrapper pt-4 px-4">
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row g-4">
+
+                <div class="col-sm-12 col-xl-6">
+                    <div class="card card-primary rounded h-100 p-4">
+
+                        <form asp-action="Create" formaction="post">
+                            @Html.HiddenFor(model =>model.SubjectId)
+                            <div class="mb-3">
+                                <label asp-for="Name" class="form-label">Subject</label>
+                                <input asp-for="Name" class="form-control" />
+                                <span asp-validation-for="Name" class="text-danger"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Grade" class="form-label">Grade</label>
+                                <input asp-for="Grade" class="form-control">
+                                <span asp-validation-for="Grade" class="text-danger"></span>
+                            </div>
+                            <div class="mb-3 ">
+                                <label asp-for="Description" class="form-label">Description</label>
+                                <textarea asp-for="Description" class="form-control"></textarea>
+                                <span asp-validation-for="Description" class="text-danger"></span>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary mb-2">Save</button>
+                            <button type="button" onclick="location.href='@Url.Action("Index", "Subject")'" class="btn btn-primary mb-2" style="float:right;">Back</button>
+
+                        </form>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

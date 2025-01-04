@@ -1,0 +1,75 @@
+﻿@model List<SchoolManagementSystem2.Models.Teacher>
+<div class="container-fluid pt-4 px-4">
+    <div class="row g-4">
+
+        <div class="col-sm-12 col-xl-6">
+
+
+
+            <div class="card card-primary rounded h-100 p-4">
+                <div id="MessagePartial">
+                </div>
+                <form asp-action="Create" id="SaveAttendence">
+                    <div id="date" class="col-sm-12 col-xl-12 ">
+                        Date :@(DateTime.Now.ToString("dd-MM-yyyy"))
+                    </div>
+
+
+                    <table class="table" id="teacherAttendence">
+                        <thead>
+                            <tr>
+                                <th scope="col">
+                                    Teacher Name
+                                </th>
+                                <th scope="col">
+                                    Attendence
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="2">No Records Found</td>
+
+                                </tr>
+                            }
+                            @if (Model.Count > 0)
+                            {
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td hidden>@item.TeacherId</td>
+                                        <td>@item.Name</td>
+                                        <td>
+                                            <div class="control-section">
+                                                @if (item.Status)
+                                                {
+                                                    <p>Present</p>
+                                                }
+                                                else
+                                                {
+                                                    <p>Absent</p>
+                                                }
+                                            </div>
+
+                                        </td>
+
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+
+
+
+                </form>
+
+            </div>
+
+        </div>
+
+
+    </div>
+</div>
+

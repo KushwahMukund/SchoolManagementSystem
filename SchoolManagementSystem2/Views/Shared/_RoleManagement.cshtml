@@ -1,0 +1,447 @@
+﻿@model SchoolManagementSystem2.Models.RoleManagement
+
+<div class="row g-4">
+
+    <div class="col-sm-12 col-xl-12">
+        <div class="card card-body rounded h-100 p-4">
+            <table class="table" asp-for="RoleDetails" name="RoleDetails" id="RoleDetails">
+                <thead>
+                    <tr>
+                        <th scope="col" asp-for="ScreenId">
+                            Menu
+                        </th>
+                        <th scope="col" asp-for="IsAdd">
+                            Add
+                        </th>
+                        <th scope="col" asp-for="IsEdit">
+                            Edit
+                        </th>
+                        <th scope="col" asp-for="IsDelete">
+                            Delete
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        @{
+                                var teacherChecked = Model.RoleDetails.FirstOrDefault(p => p.ScreenId == RoleManagementEnum.Teacher.GetHashCode());
+                        }
+
+                        <td>
+                            @RoleManagementEnum.Teacher
+                            <input type="hidden" name="Role.RoleDetails[0].ScreenId" id="@(RoleManagementEnum.Teacher)_ScreenId" value="@RoleManagementEnum.Teacher.GetHashCode()" />
+                        </td>
+
+                        <td>
+
+                            <div>
+
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[0].IsAdd" id="@(RoleManagementEnum.Teacher)_IsAdd" value="false" @(teacherChecked != null && teacherChecked.IsAdd ? "checked" : "")>
+
+                            </div>
+
+
+
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[0].IsEdit" id="@(RoleManagementEnum.Teacher)_IsEdit" value="false" @(teacherChecked != null && teacherChecked.IsEdit ? "checked" : "")>
+                            </div>
+
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[0].IsDelete" id="@(RoleManagementEnum.Teacher)_IsDelete" value="false" @(teacherChecked != null && teacherChecked.IsDelete ? "checked" : "")>
+                            </div>
+
+                        </td>
+
+
+                    </tr>
+                    <tr>
+                        @{
+                            var teacherAttendenceChecked = Model.RoleDetails.FirstOrDefault(p => p.ScreenId == RoleManagementEnum.TeacherAttendence.GetHashCode());
+                        }
+                        <td>
+                            @RoleManagementEnum.TeacherAttendence
+                            <input type="hidden" name="Role.RoleDetails[1].ScreenId" id="@(RoleManagementEnum.TeacherAttendence)_ScreenId" value="@RoleManagementEnum.TeacherAttendence.GetHashCode()" />
+                        </td>
+
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[1].IsAdd" id="@(RoleManagementEnum.TeacherAttendence)_IsAdd" value="true" @(teacherAttendenceChecked !=null && teacherAttendenceChecked.IsAdd ? "checked" : "")>
+                            </div>
+
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[1].IsEdit" id="@(RoleManagementEnum.TeacherAttendence)_IsEdit" value="false" @(teacherAttendenceChecked !=null && teacherAttendenceChecked.IsEdit ? "checked" : "")>
+                            </div>
+
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[1].IsDelete" id="@(RoleManagementEnum.TeacherAttendence)_IsDelete" value="false" @(teacherAttendenceChecked !=null && teacherAttendenceChecked.IsDelete ? "checked" : "")>
+                            </div>
+
+                        </td>
+
+
+
+                    </tr>
+                    <tr>
+                        @{
+                            var StudentChecked = Model.RoleDetails.FirstOrDefault(p => p.ScreenId == RoleManagementEnum.Student.GetHashCode());
+                        }
+                        <td>
+                            @RoleManagementEnum.Student
+                            <input type="hidden" name="Role.RoleDetails[2].ScreenId" id="@(RoleManagementEnum.Student)_ScreenId" value="@RoleManagementEnum.Student.GetHashCode()" />
+                        </td>
+
+
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[2].IsAdd" id="@(RoleManagementEnum.Student)_IsAdd" value="true" @(StudentChecked != null && StudentChecked.IsAdd ? "checked" : "")>
+                            </div>
+
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[2].IsEdit" id="@(RoleManagementEnum.Student)_IsEdit" value="false" @(StudentChecked != null && StudentChecked.IsEdit ? "checked" : "")>
+                            </div>
+
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[2].IsDelete" id="@(RoleManagementEnum.Student)_IsDelete" value="false" @(StudentChecked != null && StudentChecked.IsDelete ? "checked" : "")>
+                            </div>
+
+                        </td>
+
+
+
+                    </tr>
+                    <tr>
+                        @{
+                            var StudentClassChecked = Model.RoleDetails.FirstOrDefault(p => p.ScreenId == RoleManagementEnum.StudentClass.GetHashCode());
+                        }
+                        <td>
+                            @RoleManagementEnum.StudentClass
+                            <input type="hidden" name="Role.RoleDetails[3].ScreenId" id="@(RoleManagementEnum.StudentClass)_ScreenId" value="@RoleManagementEnum.StudentClass.GetHashCode()" />
+                        </td>
+
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[3].IsAdd" id="@(RoleManagementEnum.StudentClass)_IsAdd" value="true" @(StudentClassChecked !=null && StudentClassChecked.IsAdd ? "checked" : "")>
+                            </div>
+
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[3].IsEdit" id="@(RoleManagementEnum.StudentClass)_IsEdit" value="false" @(StudentClassChecked !=null && StudentClassChecked.IsEdit ? "checked" : "")>
+                            </div>
+
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[3].IsDelete" id="@(RoleManagementEnum.StudentClass)_IsDelete" value="false" @(StudentClassChecked !=null && StudentClassChecked.IsDelete ? "checked" : "")>
+                            </div>
+
+                        </td>
+
+
+                    </tr>
+                    <tr>
+                        @{
+                            var ClassChecked = Model.RoleDetails.FirstOrDefault(p => p.ScreenId == RoleManagementEnum.Class.GetHashCode());
+                        }
+                        <td>
+                            @RoleManagementEnum.Class
+                            <input type="hidden" name="Role.RoleDetails[4].ScreenId" id="@(RoleManagementEnum.Class)_ScreenId" value="@RoleManagementEnum.Class.GetHashCode()" />
+                        </td>
+
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[4].IsAdd" id="@(RoleManagementEnum.Class)_IsAdd" value="true" @(ClassChecked != null && ClassChecked.IsAdd ? "checked" : "")>
+                            </div>
+
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[4].IsEdit" id="@(RoleManagementEnum.Class)_IsEdit" value="false" @(ClassChecked != null && ClassChecked.IsEdit ? "checked" : "")>
+                            </div>
+
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[4].IsDelete" id="@(RoleManagementEnum.Class)_IsDelete" value="false" @(ClassChecked != null && ClassChecked.IsDelete ? "checked" : "")>
+                            </div>
+
+                        </td>
+
+
+                    </tr>
+                    <tr>
+                        @{
+                            var SubjectChecked = Model.RoleDetails.FirstOrDefault(p => p.ScreenId == RoleManagementEnum.Subject.GetHashCode());
+                        }
+                        <td>
+                            @RoleManagementEnum.Subject
+                            <input type="hidden" name="Role.RoleDetails[5].ScreenId" id="@(RoleManagementEnum.Subject)_ScreenId" value="@RoleManagementEnum.Subject.GetHashCode()" />
+                        </td>
+
+
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[5].IsAdd" id="@(RoleManagementEnum.Subject)_IsAdd" value="true" @(SubjectChecked !=null && SubjectChecked.IsAdd ? "checked" : "")>
+                            </div>
+
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[5].IsEdit" id="@(RoleManagementEnum.Subject)_IsEdit" value="false" @(SubjectChecked !=null && SubjectChecked.IsEdit ? "checked" : "")>
+                            </div>
+
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[5].IsDelete" id="@(RoleManagementEnum.Subject)_IsDelete" value="false" @(SubjectChecked !=null && SubjectChecked.IsDelete ? "checked" : "")>
+                            </div>
+
+                        </td>
+
+
+
+                    </tr>
+                    <tr>
+                        @{
+                            var TimeTableChecked = Model.RoleDetails.FirstOrDefault(p => p.ScreenId == RoleManagementEnum.TimeTable.GetHashCode());
+                        }
+                        <td>
+                            @RoleManagementEnum.TimeTable
+                            <input type="hidden" name="Role.RoleDetails[6].ScreenId" id="@(RoleManagementEnum.TimeTable)_ScreenId" value="@RoleManagementEnum.TimeTable.GetHashCode()" />
+                        </td>
+
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[6].IsAdd" id="@(RoleManagementEnum.TimeTable)_IsAdd" value="true" @(TimeTableChecked != null && TimeTableChecked.IsAdd ? "checked" : "")>
+                            </div>
+
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[6].IsEdit" id="@(RoleManagementEnum.TimeTable)_IsEdit" value="false" @(SubjectChecked !=null && TimeTableChecked.IsEdit ? "checked" : "")>
+                            </div>
+
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[6].IsDelete" id="@(RoleManagementEnum.TimeTable)_IsDelete" value="false" @(SubjectChecked !=null && TimeTableChecked.IsDelete ? "checked" : "")>
+                            </div>
+
+                        </td>
+
+
+                    </tr>
+                    <tr>
+                        @{
+                            var AttendenceChecked = Model.RoleDetails.FirstOrDefault(p => p.ScreenId == RoleManagementEnum.Attendence.GetHashCode());
+                        }
+                        <td>
+                            @RoleManagementEnum.Attendence
+                            <input type="hidden" name="Role.RoleDetails[7].ScreenId" id="@(RoleManagementEnum.Attendence)_ScreenId" value="@RoleManagementEnum.Attendence.GetHashCode()" />
+                        </td>
+
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[7].IsAdd" id="@(RoleManagementEnum.Attendence)_IsAdd" value="true" @(AttendenceChecked !=null && AttendenceChecked.IsAdd ? "checked" : "")>
+                            </div>
+
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[7].IsEdit" id="@(RoleManagementEnum.Attendence)_IsEdit" value="false" @(AttendenceChecked !=null && AttendenceChecked.IsEdit ? "checked" : "")>
+                            </div>
+
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[7].IsDelete" id="@(RoleManagementEnum.Attendence)_IsDelete" value="false" @(AttendenceChecked !=null && AttendenceChecked.IsDelete ? "checked" : "")>
+                            </div>
+
+                        </td>
+
+
+                    </tr>
+                    <tr>
+                        @{
+                            var ExamChecked = Model.RoleDetails.FirstOrDefault(p => p.ScreenId == RoleManagementEnum.Exam.GetHashCode());
+                        }
+                        <td>
+                            @RoleManagementEnum.Exam
+                            <input type="hidden" name="Role.RoleDetails[8].ScreenId" id="@(RoleManagementEnum.Exam)_ScreenId" value="@RoleManagementEnum.Exam.GetHashCode()" />
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[8].IsAdd" id="@(RoleManagementEnum.Exam)_IsAdd" value="true" @(ExamChecked !=null && ExamChecked.IsAdd ? "checked" : "")>
+                            </div>
+
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[8].IsEdit" id="@(RoleManagementEnum.Exam)_IsEdit" value="false" @(ExamChecked !=null && ExamChecked.IsEdit ? "checked" : "")>
+                            </div>
+
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[8].IsDelete" id="@(RoleManagementEnum.Exam)_IsDelete" value="false" @(ExamChecked !=null && ExamChecked.IsDelete ? "checked" : "")>
+                            </div>
+
+                        </td>
+
+
+
+
+                    </tr>
+                    <tr>
+                        @{
+                            var ResultChecked = Model.RoleDetails.FirstOrDefault(p => p.ScreenId == RoleManagementEnum.Result.GetHashCode());
+                        }
+                        <td>
+                            @RoleManagementEnum.Result
+                            <input type="hidden" name="Role.RoleDetails[9].ScreenId" id="@(RoleManagementEnum.Result)_ScreenId" value="@RoleManagementEnum.Result.GetHashCode()" />
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[9].IsAdd" id="@(RoleManagementEnum.Result)_IsAdd" value="true" @(ResultChecked !=null && ResultChecked.IsAdd ? "checked" : "")>
+                            </div>
+
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[9].IsEdit" id="@(RoleManagementEnum.Result)_IsEdit" value="false" @(ResultChecked !=null && ResultChecked.IsEdit ? "checked" : "")>
+                            </div>
+
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[9].IsDelete" id="@(RoleManagementEnum.Result)_IsDelete" value="false" @(ResultChecked !=null && ResultChecked.IsDelete ? "checked" : "")>
+                            </div>
+
+                        </td>
+
+
+
+                    </tr>
+                    <tr>
+                        @{
+                            var IssueChecked = Model.RoleDetails.FirstOrDefault(p => p.ScreenId == RoleManagementEnum.Issue.GetHashCode());
+                        }
+                        <td>
+                            @RoleManagementEnum.Issue
+                            <input type="hidden" name="Role.RoleDetails[10].ScreenId" id="@(RoleManagementEnum.Issue)_ScreenId" value="@RoleManagementEnum.Issue.GetHashCode()" />
+                        </td>
+
+
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[10].IsAdd" id="@(RoleManagementEnum.Issue)_IsAdd" value="true" @(IssueChecked !=null && IssueChecked.IsAdd ? "checked" : "")>
+                            </div>
+
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[10].IsEdit" id="@(RoleManagementEnum.Issue)_IsEdit" value="false" @(IssueChecked !=null && IssueChecked.IsEdit ? "checked" : "")>
+                            </div>
+
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[10].IsDelete" id="@(RoleManagementEnum.Issue)_IsDelete" value="false" @(IssueChecked !=null && IssueChecked.IsDelete ? "checked" : "")>
+                            </div>
+
+                        </td>
+
+
+
+                    </tr>
+
+                    <tr>
+                        @{
+                            var BroadCastChecked = Model.RoleDetails.FirstOrDefault(p => p.ScreenId == RoleManagementEnum.BroadCast.GetHashCode());
+                        }
+                        <td>
+                            @RoleManagementEnum.BroadCast
+                            <input type="hidden" name="Role.RoleDetails[11].ScreenId" id="@(RoleManagementEnum.BroadCast)_ScreenId" value="@RoleManagementEnum.BroadCast.GetHashCode()" />
+                        </td>
+
+
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[11].IsAdd" id="@(RoleManagementEnum.BroadCast)_IsAdd" value="true" @(BroadCastChecked !=null && BroadCastChecked.IsAdd ? "checked" : "")>
+                            </div>
+
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[11].IsEdit" id="@(RoleManagementEnum.BroadCast)_IsEdit" value="false" @(BroadCastChecked !=null && BroadCastChecked.IsEdit ? "checked" : "")>
+                            </div>
+
+                        </td>
+                        <td>
+
+                            <div>
+                                <input type="checkbox" class="form-check-input" name="Role.RoleDetails[11].IsDelete" id="@(RoleManagementEnum.BroadCast)_IsDelete" value="false" @(BroadCastChecked !=null && BroadCastChecked.IsDelete ? "checked" : "")>
+                            </div>
+
+                        </td>
+
+
+
+                    </tr>
+
+
+
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+

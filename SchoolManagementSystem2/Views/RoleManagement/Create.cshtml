@@ -1,0 +1,68 @@
+﻿@model SchoolManagementSystem2.Models.RoleManagement
+
+<style>
+    .form-check-input {
+        margin-left: 0.75rem;
+    }
+</style>
+
+
+
+<div class="content-wrapper pt-4 px-4">
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row g-4">
+
+                <div class="col-sm-12 col-xl-12">
+
+                    <div class="card card-primary rounded h-100 p-4">
+
+                        <div id="MessagePartial">
+                        </div>
+
+                        <form asp-action="Create" id="RoleManagementform">
+                            <div class="form-group col-sm-12 col-xl-6">
+                                <label class="control-label">Role Management</label>
+                                <select class="form-control" id="RoleTypes">
+                                    <option>-Select Role--</option>
+                                    <option value="@LoginRoleEnum.Teacher.GetHashCode()">@LoginRoleEnum.Teacher</option>
+                                    <option value="@LoginRoleEnum.Student.GetHashCode()">@LoginRoleEnum.Student</option>
+                                </select>
+
+                            </div>
+
+
+                            <div id="divRoleDetails"></div>
+
+                            <input type="button" value="Save" class="btn btn-primary mb-2" id="saveRoleButton" />
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

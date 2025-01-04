@@ -1,0 +1,256 @@
+﻿@inject IHttpContextAccessor Accessor
+
+<aside class="main-sidebar sidebar-dark-primary elevation-4">
+    <!-- Brand Logo -->
+    <a href="index3.html" class="brand-link">
+        <img src="~/dist/img/SchoolLogo.png" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
+        <span class="brand-text font-weight-light"><b>SMS</b></span>
+    </a>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <!-- Sidebar user panel (optional) -->
+        <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+          
+                @if (@Accessor.HttpContext.Session.GetString("RoleType") == "Admin")
+                {
+                    <div class="image">
+                        <img class="rounded-circle me-lg-2" src="~/dist/img/Admin.png" alt="" style="width: 40px; height: 40px;">
+                    </div>
+                    <div class="info">
+                        <a href="#" class="d-block">
+                            @Accessor.HttpContext.Session.GetString("RoleType")
+                        </a>
+                    </div>
+                }
+                else if (@Accessor.HttpContext.Session.GetString("RoleType") == "Teacher")
+                {
+                    @if (@Accessor.HttpContext.Session.GetString("Image") == "")
+                    {
+                        <div class="image">
+                            <img class="rounded-circle me-lg-2" src="~/dist/img/null.jpg" alt="" style="width: 40px; height: 40px;">
+                        </div>
+                        <div class="info">
+                            <a href="#" class="d-block">
+                                @Accessor.HttpContext.Session.GetString("UserId")
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="image">
+                            <img class="rounded-circle me-lg-2" src="~/dist/img/@Accessor.HttpContext.Session.GetString("Image")" alt="" style="width: 40px; height: 40px;">
+                        </div>
+                        <div class="info">
+                            <a href="#" class="d-block">
+                                @Accessor.HttpContext.Session.GetString("UserId")
+                            </a>
+                        </div>
+                    }
+
+                }
+                else if (@Accessor.HttpContext.Session.GetString("RoleType") == "Student")
+                {
+                    @if (@Accessor.HttpContext.Session.GetString("Image") == "")
+                    {
+                        <div class="image">
+                            <img class="rounded-circle me-lg-2" src="~/dist/img/null.jpg" alt="" style="width: 40px; height: 40px;">
+                        </div>
+                        <div class="info">
+                            <a href="#" class="d-block">
+                                @Accessor.HttpContext.Session.GetString("UserId")
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="image">
+                            <img class="rounded-circle me-lg-2" src="~/dist/img/@Accessor.HttpContext.Session.GetString("Image")" alt="" style="width: 40px; height: 40px;">
+                        </div>
+                        <div class="info">
+                            <a href="#" class="d-block">
+                                @Accessor.HttpContext.Session.GetString("UserId")
+                            </a>
+                        </div>
+                    }
+                }
+        </div>
+        
+
+        <!-- Sidebar Menu -->
+        <nav class="mt-2">
+            <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+                <!-- Add icons to the links using the .nav-icon class
+                     with font-awesome or any other icon font library -->
+                @if (Accessor.HttpContext.Session.GetString("RoleType") == "Admin")
+                {
+                    <li class="nav-item">
+                        <a href="/Home/Index" class="@(ViewBag.SelectedMenu == "Home" ? "nav-item nav-link active":"nav-item nav-link") "><i class="nav-icon fa fa-tachometer-alt me-2"></i><p class="text">Dashboard</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Subject/Index" class="@(ViewBag.SelectedMenu == "Subject" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Subject</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/BroadCast/Index" class="@(ViewBag.SelectedMenu == "BroadCast" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Broad Cast</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Teacher/Index" class="@(ViewBag.SelectedMenu == "Teacher" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Teacher</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Student/Index" class="@(ViewBag.SelectedMenu == "Student" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Student</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Attendence/Create" class="@(ViewBag.SelectedMenu == "Attendence" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Attendence</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/TimeTable/Index" class="@(ViewBag.SelectedMenu == "TimeTable" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">TimeTable</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Issue/Index" class="@(ViewBag.SelectedMenu == "Issue" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Issue</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Result/Index" class="@(ViewBag.SelectedMenu == "Result" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Result</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/TeacherAttendence/Index" class="@(ViewBag.SelectedMenu == "TeacherAttendence" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Teacher Attendence</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Exam/Index" class="@(ViewBag.SelectedMenu == "Exam" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Exam</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/ClassRoom/Index" class="@(ViewBag.SelectedMenu == "ClassRoom" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Class</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/ClassRoomStudent/Index" class="@(ViewBag.SelectedMenu == "ClassRoomStudent" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Student Class</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/RoleManagement/Create" class="@(ViewBag.SelectedMenu == "RoleManagement" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Role Management</p></a>
+
+                    </li>
+
+
+                }
+                else if (Accessor.HttpContext.Session.GetString("RoleType") == "Teacher")
+                {
+                    <li class="nav-item">
+                        <a href="/Home/Index" class="@(ViewBag.SelectedMenu == "Home" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-tachometer-alt me-2"></i><p class="text">Dashboard</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Subject/Index" style="@(Accessor.HttpContext.Session.GetInt32(((int)RoleManagementEnum.Subject).ToString())==1 ? "display:none;":"display:block;")" class="@(ViewBag.SelectedMenu == "Subject" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Subject</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/BroadCast/Create" class="@(ViewBag.SelectedMenu == "BroadCast" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Broad Cast</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Teacher/Index" style="@(Accessor.HttpContext.Session.GetInt32(((int)RoleManagementEnum.Teacher).ToString())==1 ? "display:none;":"display:block;")" class="@(ViewBag.SelectedMenu == "Teacher" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Teacher</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Student/Index" style="@(Accessor.HttpContext.Session.GetInt32(((int)RoleManagementEnum.Student).ToString())==1 ? "display:none;":"display:block;")" class="@(ViewBag.SelectedMenu == "Student" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Student</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Attendence/Create" style="@(Accessor.HttpContext.Session.GetInt32(((int)RoleManagementEnum.Attendence).ToString())==1 ? "display:none;":"display:block;")" class="@(ViewBag.SelectedMenu == "Attendence" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Attendence</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/TimeTable/Index" style="@(Accessor.HttpContext.Session.GetInt32(((int)RoleManagementEnum.TimeTable).ToString())==1 ? "display:none;":"display:block;")" class="@(ViewBag.SelectedMenu == "TimeTable" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">TimeTable</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Issue/Index" style="@(Accessor.HttpContext.Session.GetInt32(((int)RoleManagementEnum.Issue).ToString())==1 ? "display:none;":"display:block;")" class="@(ViewBag.SelectedMenu == "Issue" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Issue</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Result/Index" style="@(Accessor.HttpContext.Session.GetInt32(((int)RoleManagementEnum.Result).ToString())==1 ? "display:none;":"display:block;")" class="@(ViewBag.SelectedMenu == "Result" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Result</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/TeacherAttendence/Index" style="@(Accessor.HttpContext.Session.GetInt32(((int)RoleManagementEnum.TeacherAttendence).ToString())==1 ? "display:none;":"display:block;")" class="@(ViewBag.SelectedMenu == "TeacherAttendence" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Teacher Attendence</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Exam/Index" style="@(Accessor.HttpContext.Session.GetInt32(((int)RoleManagementEnum.Exam).ToString())==1 ? "display:none;":"display:block;")" class="@(ViewBag.SelectedMenu == "Exam" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Exam</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/ClassRoom/Index" style="@(Accessor.HttpContext.Session.GetInt32(((int)RoleManagementEnum.Class).ToString())==1 ? "display:none;":"display:block;")" class="@(ViewBag.SelectedMenu == "ClassRoom" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Class</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/ClassRoomStudent/Index" style="@(Accessor.HttpContext.Session.GetInt32(((int)RoleManagementEnum.StudentClass).ToString())==1 ? "display:none;":"display:block;")" class="@(ViewBag.SelectedMenu == "ClassRoomStudent" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Student Class</p></a>
+
+                    </li>
+
+                }
+                else if (Accessor.HttpContext.Session.GetString("RoleType") == "Student")
+                {
+                    <li class="nav-item">
+                        <a href="/Home/Index" class="@(ViewBag.SelectedMenu == "Home" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-tachometer-alt me-2"></i><p class="text">Dashboard</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Subject/Index" style="@(Accessor.HttpContext.Session.GetInt32(((int)RoleManagementEnum.Subject).ToString())==1 ? "display:none;":"display:block;")" class="@(ViewBag.SelectedMenu == "Subject" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Subject</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Student/Index" style="@(Accessor.HttpContext.Session.GetInt32(((int)RoleManagementEnum.Student).ToString())==1 ? "display:none;":"display:block;")" class="@(ViewBag.SelectedMenu == "Student" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Student</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Attendence/Create" style="@(Accessor.HttpContext.Session.GetInt32(((int)RoleManagementEnum.Attendence).ToString())==1 ? "display:none;":"display:block;")" class="@(ViewBag.SelectedMenu == "Attendence" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Attendence</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/TimeTable/Index" style="@(Accessor.HttpContext.Session.GetInt32(((int)RoleManagementEnum.TimeTable).ToString())==1 ? "display:none;":"display:block;")" class="@(ViewBag.SelectedMenu == "TimeTable" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">TimeTable</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Issue/Index" style="@(Accessor.HttpContext.Session.GetInt32(((int)RoleManagementEnum.Issue).ToString())==1 ? "display:none;":"display:block;")" class="@(ViewBag.SelectedMenu == "Issue" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Issue</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Result/Index" style="@(Accessor.HttpContext.Session.GetInt32(((int)RoleManagementEnum.Result).ToString())==1 ? "display:none;":"display:block;")" class="@(ViewBag.SelectedMenu == "Result" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Result</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Exam/Index" style="@(Accessor.HttpContext.Session.GetInt32(((int)RoleManagementEnum.Exam).ToString())==1 ? "display:none;":"display:block;")" class="@(ViewBag.SelectedMenu == "Exam" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Exam</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/ClassRoom/Index" style="@(Accessor.HttpContext.Session.GetInt32(((int)RoleManagementEnum.Class).ToString())==1 ? "display:none;":"display:block;")" class="@(ViewBag.SelectedMenu == "ClassRoom" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Class</p></a>
+
+                    </li>
+                    <li class="nav-item">
+                        <a href="/ClassRoomStudent/Index" style="@(Accessor.HttpContext.Session.GetInt32(((int)RoleManagementEnum.StudentClass).ToString())==1 ? "display:none;":"display:block;")" class="@(ViewBag.SelectedMenu == "ClassRoomStudent" ? "nav-item nav-link active":"nav-item nav-link")"><i class="nav-icon fa fa-keyboard me-2"></i><p class="text">Student Class</p></a>
+
+                    </li>
+
+                }
+
+
+
+
+            </ul>
+        </nav>
+        <!-- /.sidebar-menu -->
+    </div>
+    </div>
+    <!-- /.sidebar -->
+</aside>

@@ -1,0 +1,40 @@
+﻿@model List<SchoolManagementSystem2.Models.Subject>
+<div class="row g-4">
+
+    <div class="col-sm-12 col-xl-12">
+        <div class="card card-body rounded h-100 p-4">
+            <table class="table" id="studentSubject">
+                <thead>
+                    <tr>
+                        <th scope="col">
+                            Subject Name
+                        </th>
+                        <th scope="col">
+                            Marks
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                     @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td hidden>@item.SubjectId</td>
+                                <td>@item.Name</td>
+                                <td>
+                                    <div class="control-section">
+                                        <input type="text" class="form-control" />
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+                    
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+</div>
+

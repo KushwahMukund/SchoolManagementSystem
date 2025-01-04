@@ -1,0 +1,26 @@
+﻿
+
+@if (Convert.ToInt32(TempData["MessageCode"]) == MessageCodeEnum.Success.GetHashCode())
+{
+    <div class="alert alert-success" role="alert">
+        @TempData["Messages"]
+    </div>
+}
+@if (Convert.ToInt32(TempData["MessageCode"]) == MessageCodeEnum.Warning.GetHashCode())
+{
+    <div class="alert alert-warning" role="alert">
+        @TempData["Messages"]
+    </div>
+}
+@if (Convert.ToInt32(TempData["MessageCode"]) == MessageCodeEnum.Information.GetHashCode())
+{
+    <div class="alert alert-info" role="alert">
+        @TempData["Messages"]
+    </div>
+}
+@if (Convert.ToInt32(TempData["MessageCode"]) == MessageCodeEnum.Error.GetHashCode())
+{
+    <div class="alert alert-danger" role="alert">
+        @TempData["Messages"]
+    </div>
+}

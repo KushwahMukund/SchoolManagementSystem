@@ -1,0 +1,116 @@
+﻿@model SchoolManagementSystem2.Models.BroadCast
+
+<div class="content-wrapper pt-4 px-4">
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row g-4">
+
+                <div class="col-sm-12 col-xl-6">
+                    <div class="card card-primary rounded h-100 p-4">
+
+                        <form asp-action="Create" formaction="post">
+                            @Html.HiddenFor(model =>model.BroadCastId)
+                            <div class="form-group">
+                                <label asp-for="Message" class="form-label">Message</label>
+                                <textarea asp-for="Message" class="form-control" rows="3" placeholder="Enter ..."></textarea>
+                                <span asp-validation-for="Message" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="Priority" class="control-label"></label>
+                                <select asp-for="Priority" name="Priority" class="form-control">
+                                    <option value="@BroadCastPriorityTypeEnum.High.GetHashCode()">@BroadCastPriorityTypeEnum.High</option>
+                                    <option value="@BroadCastPriorityTypeEnum.Medium.GetHashCode()">@BroadCastPriorityTypeEnum.Medium</option>
+                                    <option value="@BroadCastPriorityTypeEnum.Low.GetHashCode()">@BroadCastPriorityTypeEnum.Low</option>
+
+                                </select>
+                                <span asp-validation-for="Priority" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <div class="form-check">
+                                    <input asp-for="IsTeacher" class="form-check-input" type="checkbox">
+                                    <label class="form-check-label">Teacher</label>
+                                </div>
+                                <div class="form-check">
+                                    <input asp-for="IsStudent" class="form-check-input" type="checkbox">
+                                    <label class="form-check-label">Student</label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="StartDate" class="control-label">Start Date</label>
+                                <input type="date" asp-for="StartDate" class="form-control" />
+                                <span asp-validation-for="StartDate" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="EndDate" class="control-label">End Date</label>
+                                <input type="date" asp-for="EndDate" class="form-control" />
+                                <span asp-validation-for="EndDate" class="text-danger"></span>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary mb-2">Save</button>
+                            <button type="button" onclick="location.href='@Url.Action("Index", "BroadCast")'" class="btn btn-primary mb-2" style="float:right;">Back</button>
+
+                        </form>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

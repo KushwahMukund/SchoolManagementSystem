@@ -1,0 +1,27 @@
+﻿@model List<SchoolManagementSystem2.Models.Student>
+<div class="row g-4">
+
+    <div class="col-sm-12 col-xxl-12">
+        <div class="bg-secondary rounded">
+            <div class="card card-body rounded">
+                <div class="form-group">
+                    <label class="control-label">Student</label>
+                    <select  name="StudentId" class="form-control" id="StudentId">
+                        <option value="0">--Select Student--</option>
+                        @foreach (var item in Model)
+                        { 
+                            <option value="@item.StudentId">@item.Name</option>
+                        }
+                    </select>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+
+
+   

@@ -1,0 +1,63 @@
+﻿@model List<SchoolManagementSystem2.Models.Student>
+<div class="row g-4">
+
+    <div class="col-sm-12 col-xl-12">
+        <div class="card card-primary rounded h-100 p-4">
+            <table class="table" id="studentAttendence">
+                <thead>
+                    <tr>
+                        <th scope="col">
+                            Student Name
+                        </th>
+                        <th scope="col">
+                            Attendence
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="2">No Records Found</td>
+                            
+                        </tr>
+                    }
+                    @if (Model.Count > 0)
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td hidden>@item.StudentId</td>
+                                <td>@item.Name</td>
+                                <td>
+                                    <div class="control-section">
+                                        @if (item.Status)
+                                        {
+                                            <input type="checkbox" class="form-check-input" checked>
+                                        }
+                                        else
+                                        {
+                                            <input type="checkbox" class="form-check-input">
+                                        }
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+</div>
+
+@*<div class="form-group">
+    <br />
+    @if (Model != null && Model.Count > 0)
+    {
+        <input type="button" value="Save" class="btn btn-info" id="saveButton" />
+    }
+</div>*@

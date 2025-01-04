@@ -1,0 +1,71 @@
+﻿@model SchoolManagementSystem2.Models.Attendence
+@*@{
+   Model.ControllerName = "Attendence";
+    Model.ActionName = "Create";
+}*@
+
+
+<div class="content-wrapper pt-4 px-4">
+
+    <section class="content">
+        <div class="container-fluid">
+
+            <div class="row g-4">
+
+                <div class="col-sm-12 col-xl-6">
+                    <div class="card card-primary rounded h-100 p-4">
+                        <div id="MessagePartial">
+                        </div>
+                        <form asp-action="Create" id="SaveAttendence">
+                            @Html.HiddenFor(model =>model.AttendenceId)
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                            <div class="form-group">
+                                <label asp-for="ClassRooms" class="control-label"></label>
+                                <select asp-for="ClassRoomId" name="ClassRoomId" class="form-control" id="ClassRoomId"  >
+                                    <option value="0">--Select Class Room--</option>
+                                    @foreach (var item in Model.ClassRooms)
+                                    {
+                                        <option value="@item.ClassRoomId">@item.Section @item.Grade</option>
+                                    }
+                                </select>
+                            </div>
+                            <br />
+
+                            <div id="date" class="col-sm-12 col-xl-12 ">
+                                Date :@(DateTime.Now.ToString("dd-MM-yyyy"))
+                            </div>
+                            <div class="col-sm-12 col-xl-12" id="divAttendance">
+                            </div>
+
+                            <div class="form-group">
+                                <br />
+                                <input type="button" value="Save" class="btn btn-primary" id="saveButton" />
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+        </div>
+    </section>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

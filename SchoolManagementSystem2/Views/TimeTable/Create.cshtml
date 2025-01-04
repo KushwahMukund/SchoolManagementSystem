@@ -1,0 +1,108 @@
+﻿@model SchoolManagementSystem2.Models.TimeTable
+
+
+<div class="content-wrapper pt-4 px-4">
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row g-4">
+
+                <div class="col-sm-12 col-xl-6">
+                    <div class="rounded h-100 p-4">
+                        <div class="col-sm-12 col-xl-12">
+                            @await Html.PartialAsync("~/Views/Shared/_MessagePartial.cshtml")
+                        </div>
+                        <div class="card card-primary rounded h-100 p-4">
+                            <form asp-action="Create">
+                                @Html.HiddenFor(model =>model.TimeTableId)
+                                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                                <div class="form-group">
+                                    <label asp-for="TeacherName" class="control-label"></label>
+                                    <select asp-for="TeacherId" name="TeacherId" class="form-control">
+                                        <option value="0">--Select Teacher--</option>
+                                        @foreach (var item in Model.teachers)
+                                        {
+                                            <option value="@item.TeacherId">@item.Name</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="Day" class="control-label"></label>
+                                    <select asp-for="Day" name="Day" class="form-control">
+                                        <option value="0">--Select Day--</option>
+                                        <option>Monday</option>
+                                        <option>Tuesday</option>
+                                        <option>Wednesday</option>
+                                        <option>Thursday</option>
+                                        <option>Friday</option>
+                                        <option>Saturday</option>
+
+                                    </select>
+
+                                </div>
+
+                                @*<div class="form-group">
+
+                                <label asp-for="Time" class="control-label"></label>
+                                <input asp-for="Time" type="time" class="form-control" />
+                                <span asp-validation-for="Time" class="text-danger"></span>
+                                </div>*@
+
+                                <div class="form-group">
+                                    <label asp-for="Time" class="control-label"></label>
+                                    <select asp-for="Time" name="Time" class="form-control">
+                                        <option value="0">--Select Time--</option>
+                                        <option>9:00-10:00</option>
+                                        <option>10:00-11:00</option>
+                                        <option>11:00-12:00</option>
+                                        <option>12:00-1:00</option>
+                                        <option>1:00-2:00</option>
+                                        <option>2:00-3:00</option>
+                                        <option>3:00-4:00</option>
+                                        <option>4:00-5:00</option>
+                                        <option>5:00-6:00</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="SubjectName" class="control-label"></label>
+                                    <select asp-for="SubjectId" name="SubjectId" class="form-control">
+                                        <option value="0">--Select Subject--</option>
+                                        @foreach (var item in Model.Subjects)
+                                        {
+                                            <option value="@item.SubjectId">@item.Name</option>
+                                        }
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <br />
+                                    <input type="submit" value="Save" class="btn btn-primary" />
+                                    <button type="button" onclick="location.href='@Url.Action("Index", "TimeTable")'" class="btn btn-primary mb-2" style="float:right;">Back</button>
+                                </div>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,108 @@
+﻿@model SchoolManagementSystem2.Models.Student
+
+    <div class="content-wrapper pt-4 px-4">
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="rowg-4">
+
+                <div class="col-sm-12 col-xl-12">
+
+                    @if (TempData["MessageCode"] != null)
+                    {
+                        @await Html.PartialAsync("~/Views/Shared/_MessagePartial.cshtml")
+                    }          <div class="bg-secondary rounded h-100 p-4">
+
+                        <form asp-action="Create">
+                            @Html.HiddenFor(model =>model.StudentId)
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                            <div class="form-group">
+                                <label asp-for="Name" class="control-label"></label>
+                                <input asp-for="Name" class="form-control" />
+                                <span asp-validation-for="Name" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="ParentName" class="control-label"></label>
+                                <input asp-for="ParentName" class="form-control" />
+                                <span asp-validation-for="ParentName" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+
+                                <label asp-for="Email" class="control-label"></label>
+                                <input type="email" asp-for="Email" class="form-control" />
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="Password" class="control-label"></label>
+                                <input type="password" asp-for="Password" class="form-control" value="@ViewBag.Password" />
+                                <span asp-validation-for="Password" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="ConfirmPassword" class="control-label"></label>
+                                <input type="Password" asp-for="ConfirmPassword" class="form-control" value="@ViewBag.ConfirmPassword" />
+                                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="DateOfBirth" class="control-label"></label>
+                                <input type="Date" asp-for="DateOfBirth" id="datepicker" />
+                                @*<input type="Date" asp-for="DateOfBirth" class="form-control" />*@
+                                <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="Sex" class="control-label"></label><br />
+                                @*<input asp-for="Sex" class="form-control" />
+                                <span asp-validation-for="Sex" class="text-danger"></span>*@
+
+                                @Html.RadioButtonFor(model => model.Sex, "Male")@Html.Label("Male")
+                                @Html.RadioButtonFor(model => model.Sex, "FeMale")@Html.Label("FeMale")
+
+
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="Image" class="control-label">Image</label>
+                                <input asp-for="Image" type="file" class="form-control bg-dark" accept="image/*" id="formFile">
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="Address" class="control-label"></label>
+                                <textarea asp-for="Address" class="form-control"></textarea>
+                                <span asp-validation-for="Address" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="Phone" class="control-label"></label>
+                                <input asp-for="Phone" class="form-control" />
+                                <span asp-validation-for="Phone" class="text-danger"></span>
+                            </div>
+
+
+                            <div class="form-group">
+                                <br />
+                                <input type="submit" value="Save" class="btn btn-primary" />
+                                <button type="button" onclick="location.href='@Url.Action("Index", "Student")'" class="btn btn-primary mb-2" style="float:right;">Back</button>
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+        </div>
+    </section>
+   
+</div>
+
+
+
+
+
+
+
+
+
+
+
+

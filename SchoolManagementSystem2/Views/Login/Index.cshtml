@@ -1,0 +1,146 @@
+﻿@model SchoolManagementSystem2.Models.Login
+@{
+    Layout = "~/Views/Shared/_LoginLayout.cshtml";
+}
+@TempData["msg"]
+
+
+
+
+<div class="card">
+    <div class="card-body login-card-body">
+        <p class="login-box-msg">Sign in to start your session</p>
+        
+            @await Html.PartialAsync("~/Views/Shared/_MessagePartial.cshtml")
+        <form class="form-horizontal" asp-action="Index">
+            <div class="input-group mb-3">
+                <input type="email" asp-for="Email" class="form-control" id="floatingInput" placeholder="name@example.com">
+                <span asp-validation-for="Email" class="text-danger"></span>
+                <div class="input-group-append">
+                    <div class="input-group-text">
+                        <span class="fas fa-envelope"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="input-group mb-3">
+                <input type="password" asp-for="Password" class="form-control" id="floatingPassword" placeholder="Password">
+                <span asp-validation-for="Password" class="text-danger"></span>
+                <div class="input-group-append">
+                    <div class="input-group-text">
+                        <span class="fas fa-lock"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group mb-3">
+
+                <select asp-for="Role" name="Role" class="form-control">
+                    <option>-Select Role--</option>
+
+                    <option value="@LoginRoleEnum.Admin.GetHashCode()">@LoginRoleEnum.Admin</option>
+                    <option value="@LoginRoleEnum.Teacher.GetHashCode()">@LoginRoleEnum.Teacher</option>
+                    <option value="@LoginRoleEnum.Student.GetHashCode()">@LoginRoleEnum.Student</option>
+
+                </select>
+                <span asp-validation-for="Role" class="text-danger"></span>
+            </div>
+            
+                <!-- /.col -->
+                <div class="col-4">
+                    <button type="submit" class="btn btn-primary btn-block">Login In</button>
+                </div>
+                <!-- /.col -->
+           
+        </form>
+
+
+        </div>
+        </div>
+
+
+
+@*<div class="container-fluid">
+    <div class="row h-100 align-items-center justify-content-center" style="min-height: 100vh;">
+        <div class="col-12 col-sm-8 col-md-6 col-lg-5 col-xl-4">
+
+            @await Html.PartialAsync("~/Views/Shared/_MessagePartial.cshtml")
+
+            <div class="bg-secondary rounded p-4 p-sm-8 my-4 mx-3">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <a href="index.html" class="">
+                        <h3 class="text-primary">
+                            <i class="fa fa-user-edit me-2">
+
+                            </i>School Management System
+                        </h3>
+                    </a>
+
+                </div>
+
+                <form class="form-horizontal" asp-action="Index">
+                    <div class="form-floating mb-3">
+                        <input type="email" asp-for="Email" class="form-control" id="floatingInput" placeholder="name@example.com">
+                        <label for="floatingInput">Email address</label>
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                    <div class="form-floating mb-3">
+                        <input type="password" asp-for="Password" class="form-control" id="floatingPassword" placeholder="Password">
+                        <label for="floatingPassword">Password</label>
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+                    <div class="form-floating mb-3">
+
+                        <select asp-for="Role" name="Role" class="form-control">
+                            <option>-Select Role--</option>
+
+                            <option value="@LoginRoleEnum.Admin.GetHashCode()">@LoginRoleEnum.Admin</option>
+                            <option value="@LoginRoleEnum.Teacher.GetHashCode()">@LoginRoleEnum.Teacher</option>
+                            <option value="@LoginRoleEnum.Student.GetHashCode()">@LoginRoleEnum.Student</option>
+                            
+                        </select>
+                        <span asp-validation-for="Role" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary py-3 w-100 mb-4">Sign In</button>
+                </form>
+               
+            </div>
+        </div>
+    </div>
+</div>
+*@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

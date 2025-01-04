@@ -1,0 +1,110 @@
+﻿@model PagedResult<SchoolManagementSystem2.Models.BroadCast>
+@inject IHttpContextAccessor Accessor
+@using SchoolManagementSystem2.Extensions
+
+
+@{
+    Model.ControllerName = "BroadCast";
+    Model.ActionName = "Index";
+    var roledetails = Accessor.HttpContext.Session.GetObject<RoleDetail>("Screen" + RoleManagementEnum.Exam.GetHashCode().ToString());
+
+}
+
+<div class="content-wrapper pt-4 px-4">
+    <div class="row">
+        <div class="col-sm-12">
+            <button type="button" style="@(roledetails!=null  && !roledetails.IsAdd ? "display:none;":"display:block;float:Right;")" onclick="location.href='@Url.Action("Create", "BroadCast")'" class="btn btn-primary mb-2">Add Message</button>
+            <form method="post" asp-controller="Exam" asp-action="Export">
+                <input type="submit" value="Excel Export" class="btn btn-primary mb-2" style="float:left;" />
+            </form>
+        </div>
+    </div>
+    <div class="row g-4">
+        <div class="col-sm-12 col-xl-12">
+            <div class="card card-body rounded h-100 p-4">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">
+                               Message
+                            </th>
+                            <th scope="col">
+                                IsTeacher
+                            </th>
+                            <th scope="col">
+                                IsStudent
+                            </th>
+                            <th scope="col">
+                                Priority
+                            </th>
+                            <th scope="col">
+                                Start Date
+                            </th>
+                            <th scope="col">
+                                End Date
+                            </th>
+                            <th>
+                                Action
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Results)
+                        {
+                            <tr>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Message)
+                                </td>
+                                <td>
+                                    @if (item.IsTeacher == true)
+                                    {
+                                        <input type="checkbox" class="form-check-input" checked>
+                                    }
+                                    else
+                                    {
+                                        <input type="checkbox" class="form-check-input">
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.IsStudent == true)
+                                    {
+                                        <input type="checkbox" class="form-check-input" checked>
+                                    }
+                                    else
+                                    {
+                                        <input type="checkbox" class="form-check-input">
+                                    }
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.MessagePriorityTypeDescription)
+
+                                </td>
+                                <td>
+                                    @item.StartDate.ToString("dd-MM-yyyy")
+
+                                </td>
+                                <td>
+                                    @item.EndDate.ToString("dd-MM-yyyy")
+
+                                </td>
+                                <td style="@(roledetails == null || (roledetails != null  && roledetails.IsDelete && roledetails.IsEdit) ? "display:inline-block;":"display:none;")">
+                                    <a asp-action="Create" title="Edit" asp-route-id="@item.BroadCastId" style="@(roledetails!=null  && !roledetails.IsEdit ? "display:none;":"display:inline-block;")">
+                                        <i class="fas fa-edit"></i>
+                                    </a> <span style="@(roledetails == null || (roledetails != null  && roledetails.IsDelete && roledetails.IsEdit) ? "display:inline-block;":"display:none;")"> |</span>
+                                    <a asp-action="Delete" title="Delete" asp-route-id="@item.BroadCastId" new { onclick="return confirm('Are sure wants to delete?');" style="@(roledetails!=null  && !roledetails.IsDelete ? "display:none;":"display:inline-block;")">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <div class="row">
+                    <div class="col-sm-12">
+                        @Html.Partial("~/Views/Shared/_Pagination.cshtml", Model)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

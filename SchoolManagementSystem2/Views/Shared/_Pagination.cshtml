@@ -1,0 +1,31 @@
+﻿@model SchoolManagementSystem2.Models.PagedResultBase
+<div class="container-fluid pt-4 px-4">
+    <div class="row g-4">
+        <div class="col-sm-12 col-xl-6">
+            &nbsp;
+        </div>
+        <div class="col-sm-12 col-xl-6">
+            <div class="rounded h-100 p-4">
+                <div class="btn-toolbar" role="toolbar" style="justify-content:flex-end">
+
+                    @for (var i = 1; i <= Model.TotalPages; i++)
+                    {
+                        @if (Model.CurrentPage == i)
+                        {
+                            <div class="btn-group me-2" role="group" aria-label="Second group" >
+                                <a class="btn btn-primary" style="margin-right: 2px">@i</a>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="btn-group me-2" role="group" aria-label="Second group">
+                                <a href="@Url.Action(Model.ActionName, Model.ControllerName, new {pageNo = i})" class="btn btn-primary">@i</a>
+                            </div>
+                        }
+                    }
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,105 @@
+﻿@model IEnumerable<SchoolManagementSystem2.Models.Result>
+
+
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Result</h5>
+
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+@*                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+*@            </div>
+            <div class="table-responsive">
+                <table class="table text-start align-middle table-bordered table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Name</th>
+                            @foreach (var Item in Model)
+                            {
+                                <td>
+                                    @Html.DisplayFor(modelItem => Item.StudentName)
+                                </td>
+                                break;
+                            }
+                        </tr>
+                        <tr>
+                            <th scope="col">Section</th>
+                            @foreach (var Item in Model)
+                            {
+                                <td>
+                                    @Html.DisplayFor(modelItem => Item.Section)
+                                </td>
+                                break;
+                            }
+                        </tr>
+                        <tr>
+                            <th scope="col">Subject</th>
+                            <th scope="col">Marks</th>
+                        </tr>
+
+                    </thead>
+                    <tbody>
+                        @foreach (var Item in Model)
+                        {
+                            <tr>
+
+                                <td>
+                                    @Html.DisplayFor(modelItem => Item.SubjcetName)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => Item.Marks)
+                                </td>
+
+                            </tr>
+                        }
+                        <tr>
+                            <th>Total Marks</th>
+
+                            @{
+                                int t = 0;
+                                @foreach (var Item in Model)
+                                {
+                                    int total = Item.Marks;
+                                  
+                                    t = t + total;
+
+                                }
+                                <td>@t</td>
+                            }
+                        </tr>
+                        <tr>
+                            <th>Percentage</th>
+                            @{
+                                float Percentage = 0;
+                                float s = 0;
+                                int a = 0;
+                                @foreach (var Item in Model)
+                                {
+                                    float total = Item.Marks;
+                                    
+                                    s = s + total;
+                                    a++;
+
+
+                                }
+                                Percentage = s / a;
+                                <td>@Percentage%</td>
+                            }
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
