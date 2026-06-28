@@ -47,14 +47,10 @@
                             <div class="form-group">
                                 <label asp-for="DateOfBirth" class="control-label"></label>
                                 <input type="Date" asp-for="DateOfBirth" id="datepicker" />
-                                @*<input type="Date" asp-for="DateOfBirth" class="form-control" />*@
                                 <span asp-validation-for="DateOfBirth" class="text-danger"></span>
                             </div>
                             <div class="form-group">
                                 <label asp-for="Sex" class="control-label"></label><br />
-                                @*<input asp-for="Sex" class="form-control" />
-                                <span asp-validation-for="Sex" class="text-danger"></span>*@
-
                                 @Html.RadioButtonFor(model => model.Sex, "Male")@Html.Label("Male")
                                 @Html.RadioButtonFor(model => model.Sex, "FeMale")@Html.Label("FeMale")
 
