@@ -1,10 +1,12 @@
 ﻿"use strict";
 
-var connection = new signalR.HubConnectionBuilder().withUrl("/Home/Index").build();
-
+//var connection = new signalR.HubConnectionBuilder().withUrl("/Home/Index").build();
+var connection = new signalR.HubConnectionBuilder()
+    .withUrl("/chatHub")
+    .build();
 
 //Disable the send button until connection is established.
-document.getElementById("sendButton").disabled = true;
+//document.getElementById("sendButton").disabled = true;
 
 connection.on("ReceiveMessage", function (message) {
     var li = document.createElement("li");
@@ -15,11 +17,11 @@ connection.on("ReceiveMessage", function (message) {
     li.textContent = `${user} ${message} `;
 });
 
-connection.start().then(function () {
-    document.getElementById("sendButton").disabled = false;
-}).catch(function (err) {
-    return console.error(err.toString());
-});
+//connection.start().then(function () {
+//    document.getElementById("sendButton").disabled = false;
+//}).catch(function (err) {
+//    return console.error(err.toString());
+//});
 
 document.getElementById("SendMessage").addEventListener("click", function (event) {
     var user = document.getElementById("GetCharPersonalChat").value;
