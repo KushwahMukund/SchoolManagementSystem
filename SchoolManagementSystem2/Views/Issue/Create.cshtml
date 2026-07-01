@@ -1,4 +1,4 @@
-﻿@model SchoolManagementSystem2.Models.Issue
+@model SchoolManagementSystem2.Models.Issue
 
 <div class="content-wrapper pt-4 px-4">
 
@@ -15,13 +15,13 @@
                             <div class="form-group">
                                 <label asp-for="Name" class="control-label"></label>
                                 <select asp-for="StudentId" name="StudentId" class="form-control">
-                                    <option value="0">--Select Student--</option>
+                                    <option value="">--Select Student--</option>
                                     @foreach (var item in Model.Students)
                                     {
                                         <option value="@item.StudentId">@item.Name</option>
                                     }
                                 </select>
-                                <span asp-validation-for="Name" class="text-danger"></span>
+                                <span asp-validation-for="StudentId" class="text-danger"></span>
                             </div>
                             <div class="form-group">
                                 <label asp-for="Type" class="control-label"></label>
@@ -59,21 +59,9 @@
 
 </div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
 
 
 

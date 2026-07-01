@@ -1,4 +1,4 @@
-﻿$(document).ready(function () {
+$(document).ready(function () {
    
     $("#ClassRoomId").change(function () {
         $.ajax({
@@ -17,9 +17,19 @@
 
     $("#saveButton").click(function () {
 
-        var classroomId = $('select option:selected').val();
+        var classroomId = $('#ClassRoomId').val();
+
+        if (!classroomId || classroomId === "0" || classroomId === "") {
+            $("#MessagePartial").html('<div class="alert alert-danger" role="alert">Please select a Class Room.</div>');
+            return;
+        }
 
         var totalStudent = $('#studentAttendence>tbody>tr').length;
+        if (totalStudent === 0) {
+            $("#MessagePartial").html('<div class="alert alert-danger" role="alert">No student records found to save attendance.</div>');
+            return;
+        }
+
         var studentRecordArray = new Array();
         var studentObject = new Object();
 
@@ -30,7 +40,7 @@
 
         }
         if (studentRecordArray.length == 0) {
-            $("#MessagePartial").html(data);
+            $("#MessagePartial").html('<div class="alert alert-danger" role="alert">No student records found to save attendance.</div>');
         }
         else {
             $.ajax({

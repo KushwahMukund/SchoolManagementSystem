@@ -1,15 +1,24 @@
-﻿using DocumentFormat.OpenXml.Drawing.Charts;
+using DocumentFormat.OpenXml.Drawing.Charts;
+using System.ComponentModel.DataAnnotations;
 
 namespace SchoolManagementSystem2.Models
 {
     public class BroadCast
     {
         public int BroadCastId { get; set; }
+
+        [Required(ErrorMessage = "Please enter Message")]
         public string Message { get; set; }
         public bool IsStudent { get; set; }
         public bool IsTeacher { get; set; }
+
+        [Required(ErrorMessage = "Please select Priority")]
         public int Priority { get; set; }
+
+        [Required(ErrorMessage = "Please select Start Date")]
         public DateTime StartDate { get; set; } 
+
+        [Required(ErrorMessage = "Please select End Date")]
         public DateTime EndDate { get; set; }
 
         public string CompleteTime { get; set; }
