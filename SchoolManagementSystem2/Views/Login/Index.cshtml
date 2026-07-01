@@ -1,4 +1,4 @@
-﻿@model SchoolManagementSystem2.Models.Login
+@model SchoolManagementSystem2.Models.Login
 @{
     Layout = "~/Views/Shared/_LoginLayout.cshtml";
 }
@@ -34,7 +34,7 @@
             <div class="form-group mb-3">
 
                 <select asp-for="Role" name="Role" class="form-control">
-                    <option>-Select Role--</option>
+                    <option value="">-Select Role--</option>
 
                     <option value="@LoginRoleEnum.Admin.GetHashCode()">@LoginRoleEnum.Admin</option>
                     <option value="@LoginRoleEnum.Teacher.GetHashCode()">@LoginRoleEnum.Teacher</option>
@@ -90,7 +90,7 @@
                     <div class="form-floating mb-3">
 
                         <select asp-for="Role" name="Role" class="form-control">
-                            <option>-Select Role--</option>
+                            <option value="">-Select Role--</option>
 
                             <option value="@LoginRoleEnum.Admin.GetHashCode()">@LoginRoleEnum.Admin</option>
                             <option value="@LoginRoleEnum.Teacher.GetHashCode()">@LoginRoleEnum.Teacher</option>
@@ -127,20 +127,6 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

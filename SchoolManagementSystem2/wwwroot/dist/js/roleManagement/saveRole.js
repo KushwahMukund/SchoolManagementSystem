@@ -1,8 +1,13 @@
-﻿$(document).ready(function () {
+$(document).ready(function () {
    
     $("#saveRoleButton").click(function () {
 
-        var RoleId = $('select option:selected').val();
+        var RoleId = $('#RoleTypes').val();
+
+        if (!RoleId || RoleId === "" || RoleId === "-Select Role--") {
+            $("#MessagePartial").html('<div class="alert alert-danger" role="alert">Please select a Role.</div>');
+            return;
+        }
 
         var studentRecordArray = new Array();
 

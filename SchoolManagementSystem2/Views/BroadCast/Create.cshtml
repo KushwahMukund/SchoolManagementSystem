@@ -1,4 +1,4 @@
-﻿@model SchoolManagementSystem2.Models.BroadCast
+@model SchoolManagementSystem2.Models.BroadCast
 
 <div class="content-wrapper pt-4 px-4">
 
@@ -43,6 +43,7 @@
                             </div>
                             <div class="form-group">
                                 <label asp-for="EndDate" class="control-label">End Date</label>
+
                                 <input type="date" asp-for="EndDate" class="form-control" />
                                 <span asp-validation-for="EndDate" class="text-danger"></span>
                             </div>
@@ -58,59 +59,8 @@
             </div>
         </div>
     </section>
-
 </div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

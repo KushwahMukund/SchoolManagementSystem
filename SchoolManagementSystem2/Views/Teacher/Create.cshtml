@@ -1,4 +1,4 @@
-﻿@model SchoolManagementSystem2.Models.Teacher
+@model SchoolManagementSystem2.Models.Teacher
 
 
 <div class="content-wrapper pt-4 px-4">
@@ -44,18 +44,25 @@
                             
                             <div class="form-group">
                                 <label asp-for="DateOfBirth" class="control-label"></label>
-                                <input type="date" asp-for="DateOfBirth" class="form-control" />
+                                <input type="text" asp-for="DateOfBirth" class="form-control" id="datepicker" autocomplete="off" />
                                 <span asp-validation-for="DateOfBirth" class="text-danger"></span>
                             </div>
                             <div class="form-group">
-                                <label asp-for="Sex" class="control-label"></label><br />
-                                @Html.RadioButtonFor(model => model.Sex, "Male")@Html.Label("Male")
-                                @Html.RadioButtonFor(model => model.Sex, "FeMale")@Html.Label("FeMale")
+                                <label class="control-label">Gender</label><br />
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" asp-for="Sex" value="Male" id="genderMale" />
+                                    <label class="form-check-label" for="genderMale">Male</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" asp-for="Sex" value="FeMale" id="genderFemale" />
+                                    <label class="form-check-label" for="genderFemale">FeMale</label>
+                                </div>
+                                <span asp-validation-for="Sex" class="text-danger d-block"></span>
                             </div>
 
                             <div class="form-group">
                                 <label asp-for="Image" class="control-label">Image</label>
-                                <input asp-for="Image" type="file" class="form-control" accept="image/*" id="formFile">
+                                <input asp-for="Image" type="file" class="form-control" accept="image/*" id="formFile" style="height: auto;">
                             </div>
 
                             <div class="form-group">
@@ -88,6 +95,48 @@
     </section>
 
 </div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        $(document).ready(function () {
+            $('#datepicker').daterangepicker({
+                singleDatePicker: true,
+                showDropdowns: true,
+                autoUpdateInput: false,
+                locale: {
+                    format: 'YYYY-MM-DD'
+                }
+            });
+
+            // Parse existing value if it is not default
+            var val = $('#datepicker').val();
+            if (val) {
+                var date = moment(val);
+                if (date.isValid() && date.year() > 1900) {
+                    var formattedVal = date.format('YYYY-MM-DD');
+                    $('#datepicker').val(formattedVal);
+                    $('#datepicker').data('daterangepicker').setStartDate(date);
+                    $('#datepicker').data('daterangepicker').setEndDate(date);
+                } else {
+                    $('#datepicker').val('');
+                }
+            }
+
+            // Apply selected date
+            $('#datepicker').on('apply.daterangepicker', function (ev, picker) {
+                $(this).val(picker.startDate.format('YYYY-MM-DD'));
+                $(this).trigger('change');
+            });
+
+            // Clear input on cancel
+            $('#datepicker').on('cancel.daterangepicker', function (ev, picker) {
+                $(this).val('');
+                $(this).trigger('change');
+            });
+        });
+    </script>
+}
 
 
 

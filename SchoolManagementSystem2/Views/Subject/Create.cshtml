@@ -1,4 +1,4 @@
-﻿@model SchoolManagementSystem2.Models.Subject
+@model SchoolManagementSystem2.Models.Subject
 
 
 <div class="content-wrapper pt-4 px-4">
@@ -41,19 +41,9 @@
     </section>
 
 </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
 
 
 
