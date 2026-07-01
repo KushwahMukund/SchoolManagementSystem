@@ -1,13 +1,18 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 
 namespace SchoolManagementSystem2.Models
 {
     public class ClassRoomStudent
     {
         public int ClassRoomStudentId { get; set; }
+
+        [Required(ErrorMessage = "Please select Class Room")]
+        [Range(1, int.MaxValue, ErrorMessage = "Please select a valid Class Room")]
         public int ClassRoomId { get; set; }    
 
       
+        [Required(ErrorMessage = "Please select at least one Student")]
         public List<string> StudentIds { get; set; }
 
 

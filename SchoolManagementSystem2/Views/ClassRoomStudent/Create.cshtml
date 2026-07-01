@@ -1,4 +1,4 @@
-﻿@model SchoolManagementSystem2.Models.ClassRoomStudent
+@model SchoolManagementSystem2.Models.ClassRoomStudent
 
 
 <div class="content-wrapper pt-4 px-4">
@@ -13,25 +13,28 @@
                         <form asp-action="Create">
                             @Html.HiddenFor(model =>model.ClassRoomStudentId)
                             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                            <div class="form-group">
-                            <label asp-for="Name" class="control-label"></label>
-                            <select asp-for="StudentIds" select id="drpState" class="select2" multiple="multiple" data-placeholder="Select a State" style="width: 100%;">
-                            @foreach (var item in Model.Students)
-                            {
-                            <option value="@item.StudentId">@item.Name</option>
-                            }
-                            </select>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label asp-for="Section" class="control-label"></label>
-                                <select asp-for="ClassRoomId" name="ClassRoomId" class="form-control">
-                                    @foreach (var item in Model.ClassRooms)
-                                    {
-                                        <option value="@item.ClassRoomId">@item.Section @item.Grade</option>
-                                    }
-                                </select>
-                            </div>
+                             <div class="form-group">
+                                 <label asp-for="StudentIds" class="control-label">Student Name</label>
+                                 <select asp-for="StudentIds" id="drpState" class="select2" multiple="multiple" data-placeholder="Select Students" style="width: 100%;">
+                                     @foreach (var item in Model.Students)
+                                     {
+                                         <option value="@item.StudentId">@item.Name</option>
+                                     }
+                                 </select>
+                                 <span asp-validation-for="StudentIds" class="text-danger"></span>
+                             </div>
+                             
+                             <div class="form-group">
+                                 <label asp-for="ClassRoomId" class="control-label">Class Room</label>
+                                 <select asp-for="ClassRoomId" name="ClassRoomId" class="form-control">
+                                     <option value="">--Select Class Room--</option>
+                                     @foreach (var item in Model.ClassRooms)
+                                     {
+                                         <option value="@item.ClassRoomId">@item.Section @item.Grade</option>
+                                     }
+                                 </select>
+                                 <span asp-validation-for="ClassRoomId" class="text-danger"></span>
+                             </div>
 
                             <div class="form-group">
                                 <br />
@@ -52,16 +55,6 @@
 
 </div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

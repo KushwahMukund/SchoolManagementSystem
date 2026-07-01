@@ -1,4 +1,4 @@
-﻿$(document).ready(function () {
+$(document).ready(function () {
     $("#TeacherAttendenceSaveButton").click(function () {
 
         
@@ -14,7 +14,7 @@
 
         }
         if (teacherRecordArray.length == 0) {
-            $("#MessagePartial").html(data);
+            $("#MessagePartial").html('<div class="alert alert-danger" role="alert">No teacher records found to save attendance.</div>');
         }
         else {
             $.ajax({
