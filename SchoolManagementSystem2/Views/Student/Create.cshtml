@@ -109,7 +109,6 @@
                 }
             });
 
-            // Parse existing value if it is not default
             var val = $('#datepicker').val();
             if (val) {
                 var date = moment(val);
@@ -123,13 +122,11 @@
                 }
             }
 
-            // Apply selected date
             $('#datepicker').on('apply.daterangepicker', function (ev, picker) {
                 $(this).val(picker.startDate.format('YYYY-MM-DD'));
                 $(this).trigger('change');
             });
 
-            // Clear input on cancel
             $('#datepicker').on('cancel.daterangepicker', function (ev, picker) {
                 $(this).val('');
                 $(this).trigger('change');
