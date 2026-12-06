@@ -2,95 +2,80 @@
 @using SchoolManagementSystem2.Extensions
 @model PagedResult<SchoolManagementSystem2.Models.Student>
 @{
-    Model.ControllerName = "Student";
-    Model.ActionName = "Index";
-    //string KeyName = "Screen" + RoleManagementEnum.Student.GetHashCode().ToString();
-    var roledetails = Accessor.HttpContext.Session.GetObject<RoleDetail>("Screen" + RoleManagementEnum.Student.GetHashCode().ToString());
-    
+    var roledetails = Accessor?.HttpContext?.Session != null
+        ? Accessor.HttpContext.Session.GetObject<RoleDetail>("Screen" + RoleManagementEnum.Student.GetHashCode().ToString())
+        : null;
 }
-<div class="content-wrapper pt-4 px-4">
-    <div class="row">
-        <div class="col-sm-12">
-            <button type="button" style="@(roledetails!=null  && !roledetails.IsAdd ? "display:none;":"display:block;float:Right;")" onclick="location.href='@Url.Action("Create", "Student")'" class="btn btn-primary mb-2">Add Student</button>
 
-            <form method="post" asp-controller="Student" asp-action="Export">
-                <input type="submit" value="Excel Export" class="btn btn-primary mb-2" style="float:left;" />
-            </form>
+<div class="content-wrapper pt-4 px-4">
+    @if (TempData["MessageCode"] != null)
+    {
+        @await Html.PartialAsync("~/Views/Shared/_MessagePartial.cshtml")
+    }
+
+    <div class="row mb-2 align-items-center">
+        <div class="col-sm-12 d-flex flex-wrap align-items-center justify-content-between">
+            <div class="d-flex flex-wrap align-items-center">
+                <form method="post" asp-controller="Student" asp-action="Export" class="mr-2 mb-2">
+                    <input type="submit" value="Excel Export" class="btn btn-primary" />
+                </form>
+                <div class="input-group mb-2" style="width: 280px;">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    </div>
+                    <input type="search"
+                           id="studentSearchInput"
+                           name="search"
+                           value="@ViewBag.SearchTerm"
+                           class="form-control live-search-input"
+                           data-search-url="@Url.Action("Search", "Student")"
+                           data-target="#studentTableContainer"
+                           data-colspan="8"
+                           data-empty-message="No students found."
+                           placeholder="Search student..."
+                           aria-label="Search students"
+                           autocomplete="off" />
+                </div>
+            </div>
+            <button type="button"
+                    onclick="location.href='@Url.Action("Create", "Student")'"
+                    class="btn btn-primary mb-2"
+                    style="@(roledetails != null && !roledetails.IsAdd ? "display:none;" : "")">
+                Add Student
+            </button>
         </div>
     </div>
 
-
     <div class="row g-4">
-
         <div class="col-sm-12 col-xl-12">
-            <div class="card card-body rounded h-100 p-4">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>
-                                Name
-                            </th>
-                            <th>
-                                ParentName
-                            </th>
-                            <th>
-                                Email
-                            </th>
-                            <th>
-                                DateOfBirth
-                            </th>
-                            <th>
-                                Phone
-                            </th>
-                            <th>
-                                DateOfJoining
-                            </th>
-                            <th >Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in Model.Results)
-                        {
-                            <tr>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Name)
-                                </td>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.ParentName)
-                                </td>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Email)
-                                </td>
-                                <td>
-                                    @item.DateOfBirth.ToString("dd-MM-yyyy")
-                                </td>
-
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Phone)
-                                </td>
-                                <td>
-                                    @item.DateOfJoining.ToString("dd-MM-yyyy")
-                                </td>
-                                <td>
-                                    <a asp-action="Create" title="Edit" asp-route-id="@item.StudentId" style="@(roledetails!=null  && !roledetails.IsEdit ? "display:none;":"display:inline-block;")">
-                                        <i class="fas fa-edit"></i>
-                                    </a><span style="@(roledetails == null || (roledetails != null  && roledetails.IsDelete && roledetails.IsEdit) ? "display:inline-block;":"display:none;")"> |</span>
-                                    <a asp-action="Delete" title="Delete" asp-route-id="@item.StudentId" new { onclick="return confirm('Are sure wants to delete?');" style="@(roledetails!=null  && !roledetails.IsDelete ? "display:none;":"display:inline-block;")">
-                                        <i class="fas fa-trash"></i>
-                                    </a>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-                <div class="row">
-                    <div class="col-sm-12">
-
-                        @Html.Partial("~/Views/Shared/_Pagination.cshtml", Model)
-
-                    </div>
-                </div>
+            <div class="card card-body rounded h-100 p-4 live-search-container" id="studentTableContainer">
+                @await Html.PartialAsync("_StudentTable", Model)
             </div>
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="studentDetailsModal" tabindex="-1" role="dialog" aria-labelledby="studentDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content" id="studentDetailsModalContent">
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).on('click', '.view-student-details', function () {
+            var url = $(this).data('url');
+            if (!url) return;
+
+            $.get(url)
+                .done(function (html) {
+                    $('#studentDetailsModalContent').html(html);
+                    $('#studentDetailsModal').modal('show');
+                })
+                .fail(function () {
+                    alert('Unable to load student details.');
+                });
+        });
+    </script>
+}

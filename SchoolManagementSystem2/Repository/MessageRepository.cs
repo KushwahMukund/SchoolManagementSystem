@@ -1,13 +1,14 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using AutoMapper;
+using SchoolManagementSystem2.DataContext;
+using SchoolManagementSystem2.Models;
 
 namespace SchoolManagementSystem2.Repository
 {
-    public class MessageRepository:IMessageRepository
+    public class MessageRepository : GenericRepository<Message>, IMessageRepository
     {
-        private readonly DbContext _dbContext;
-        public MessageRepository(DbContext dbContext)
+        public MessageRepository(DbContext dbContext, IMapper? mapper = null)
+            : base(dbContext, mapper)
         {
-            _dbContext = dbContext;
-        }       
+        }
     }
 }

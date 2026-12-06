@@ -1,151 +1,98 @@
-﻿using SchoolManagementSystem2.DataContext;
-using SchoolManagementSystem2.Extensions;
+﻿using AutoMapper;
+using SchoolManagementSystem2.DataContext;
+using SchoolManagementSystem2.Mappings;
 using SchoolManagementSystem2.Models;
-using System.Data.SqlClient;
-using System.Data;
 
 namespace SchoolManagementSystem2.Repository
 {
-    public class ClassRoomRepository:IClassRoomRepository
+    public class ClassRoomRepository : GenericRepository<ClassRoom>, IClassRoomRepository
     {
-        private readonly DbContext dbContext;
-        public ClassRoomRepository(DbContext context)
+        public ClassRoomRepository(DbContext context, IMapper? mapper = null)
+            : base(context, mapper)
         {
-            dbContext = context;
         }
-
 
         public PagedResult<ClassRoom> GetClassroomList(int pageNo, int pageSize)
+            => GetClassroomListAsync(pageNo, pageSize).GetAwaiter().GetResult();
+
+        public PagedResult<ClassRoom> GetClassroomList(int pageNo, int pageSize, string? searchTerm)
+            => GetClassroomListAsync(pageNo, pageSize, searchTerm).GetAwaiter().GetResult();
+
+        public Task<PagedResult<ClassRoom>> GetClassroomListAsync(int pageNo, int pageSize, string? searchTerm)
         {
-            List<ClassRoom> classRooms = new List<ClassRoom>();
-            using (var connection = dbContext.CreateConnection())
+            if (string.IsNullOrWhiteSpace(searchTerm))
             {
-                SqlCommand cmd = new SqlCommand("GetClassroomList", (SqlConnection)connection);
-
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@PageNumber", pageNo);
-                cmd.Parameters.AddWithValue("@RowsOfPage", pageSize);
-                SqlParameter ReturnDuplicate = new SqlParameter();
-                ReturnDuplicate.ParameterName = "@TotalRecords";
-                ReturnDuplicate.SqlDbType = System.Data.SqlDbType.Int;
-                ReturnDuplicate.Direction = System.Data.ParameterDirection.Output;
-                cmd.Parameters.Add(ReturnDuplicate);
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = cmd;
-                connection.Open();
-                DataSet ds = new DataSet();
-                da.Fill(ds, "ds");
-                connection.Close();
-
-                for (int i = 0; i < ds.Tables[0].Rows.Count; i++)
-                {
-                    var classRoom = new ClassRoom();
-                    {
-                        classRoom.ClassRoomId = Convert.ToInt32(ds.Tables[0].Rows[i]["ClassRoomId"]);
-                        classRoom.Section = Convert.ToString(ds.Tables[0].Rows[i]["Section"]);
-                        classRoom.Grade = Convert.ToString(ds.Tables[0].Rows[i]["Grade"]);
-                        classRoom.Name = Convert.ToString(ds.Tables[0].Rows[i]["Name"]);
-                        classRooms.Add(classRoom);
-                    }
-                }
-                int TotalRecords = int.Parse(cmd.Parameters["@TotalRecords"].Value.ToString());
-                return classRooms.GetPaged<ClassRoom>(TotalRecords, pageNo, pageSize, "");
+                return GetClassroomListAsync(pageNo, pageSize);
             }
 
+            const string countSql = @"
+                SELECT COUNT(*)
+                FROM tblClassRoom cr
+                INNER JOIN tblTeacher t ON cr.TeacherId = t.TeacherId
+                WHERE ISNULL(cr.IsDelete, 0) = 0
+                  AND (
+                      cr.Section LIKE @Search ESCAPE '\'
+                      OR cr.Grade LIKE @Search ESCAPE '\'
+                      OR t.Name LIKE @Search ESCAPE '\'
+                  );";
 
+            const string dataSql = @"
+                WITH FilteredClassRooms AS (
+                    SELECT
+                        ROW_NUMBER() OVER (ORDER BY cr.ClassRoomId DESC) AS RowNumber,
+                        cr.ClassRoomId,
+                        cr.Section,
+                        cr.Grade,
+                        t.Name
+                    FROM tblClassRoom cr
+                    INNER JOIN tblTeacher t ON cr.TeacherId = t.TeacherId
+                    WHERE ISNULL(cr.IsDelete, 0) = 0
+                      AND (
+                          cr.Section LIKE @Search ESCAPE '\'
+                          OR cr.Grade LIKE @Search ESCAPE '\'
+                          OR t.Name LIKE @Search ESCAPE '\'
+                      )
+                )
+                SELECT ClassRoomId, Section, Grade, Name
+                FROM FilteredClassRooms
+                WHERE RowNumber BETWEEN ((@PageNumber - 1) * @RowsOfPage + 1) AND (@PageNumber * @RowsOfPage)
+                ORDER BY RowNumber;";
+
+            return SearchPagedAsync<ClassRoomDbRecord>(countSql, dataSql, searchTerm, pageNo, pageSize, "ClassRoom");
         }
 
+        public Task<PagedResult<ClassRoom>> GetClassroomListAsync(int pageNo, int pageSize)
+            => GetPagedListAsync<ClassRoomDbRecord>("GetClassroomList", pageNo, pageSize, "ClassRoom");
 
         public int InsertUpdateClassRoom(ClassRoom Cr)
-        {
-            using (var connection = dbContext.CreateConnection())
+            => InsertUpdateClassRoomAsync(Cr).GetAwaiter().GetResult();
+
+        public Task<int> InsertUpdateClassRoomAsync(ClassRoom Cr)
+            => InsertUpdateAsync("InsertUpdateClassRoom", new
             {
-                SqlCommand cmd = new SqlCommand("InsertUpdateClassRoom", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                cmd.Parameters.AddWithValue("@ClassRoomId", Cr.ClassRoomId);
-                cmd.Parameters.AddWithValue("@Section", Cr.Section);
-                cmd.Parameters.AddWithValue("@Grade", Cr.Grade);
-                cmd.Parameters.AddWithValue("@TeacherId", Cr.TeacherId);
-                cmd.Parameters.AddWithValue("@UserId", Cr.CreatedBy);
-                SqlParameter outPutParameter = new SqlParameter();
-                outPutParameter.ParameterName = "@ReturnId";
-                outPutParameter.SqlDbType = System.Data.SqlDbType.Int;
-                outPutParameter.Direction = System.Data.ParameterDirection.Output;
-                cmd.Parameters.Add(outPutParameter);
-                
-                cmd.ExecuteScalar();
-                int test = int.Parse(cmd.Parameters["@ReturnId"].Value.ToString());
-                return test;
-            }
-
-        }
-
-
-        public ClassRoom GetClassRoomById(int? id)
-        {
-            ClassRoom classRoom = new ClassRoom();
-            using (var connection = dbContext.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("GetClassRoomById", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                cmd.Parameters.AddWithValue("@ClassRoomId", id);
-                SqlDataReader dataReader = cmd.ExecuteReader();
-                while (dataReader.Read())
-                {
-                    classRoom.ClassRoomId = Convert.ToInt32(dataReader["ClassRoomId"]);
-                    classRoom.Section = Convert.ToString(dataReader["Section"]);
-                    classRoom.Grade = Convert.ToString(dataReader["Grade"]);
-                    classRoom.TeacherId = Convert.ToInt32(dataReader["TeacherId"]);
-                    classRoom.ModifiedBy = Convert.ToInt32(dataReader["ModifiedBy"]); 
-                }
-                return classRoom;
-            }
-        }
+                Cr.ClassRoomId,
+                Cr.Section,
+                Cr.Grade,
+                Cr.TeacherId,
+                UserId = Cr.CreatedBy
+            });
 
         public int DeleteClassRoom(int? id)
-        {
-            using (var connection = dbContext.CreateConnection())
-            {
-                var cmd = new SqlCommand("DeleteClassRoom", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@ClassRoomId", id);
-                return cmd.ExecuteNonQuery();
-            }
+            => DeleteClassRoomAsync(id).GetAwaiter().GetResult();
 
-        }
+        public Task<int> DeleteClassRoomAsync(int? id)
+            => DeleteAsync("DeleteClassRoom", "@ClassRoomId", id);
 
+        public ClassRoom? GetClassRoomById(int? id)
+            => GetClassRoomByIdAsync(id).GetAwaiter().GetResult();
+
+        public Task<ClassRoom?> GetClassRoomByIdAsync(int? id)
+            => GetByIdAsync<ClassRoomDbRecord>("GetClassRoomById", "@ClassRoomId", id);
 
         public List<ClassRoom> GetClassRoomName()
-        {
-            List<ClassRoom> classRoom = new List<ClassRoom>();
-            using (var connection = dbContext.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("GetClassRoomName", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                SqlDataReader dataReader = cmd.ExecuteReader();
-                while (dataReader.Read())
-                {
-                    var classRooms = new ClassRoom();
-                    {
-                        classRooms.ClassRoomId = Convert.ToInt32(dataReader["ClassRoomId"]);
-                        classRooms.Section = Convert.ToString(dataReader["Section"]);
-                        classRooms.Grade = Convert.ToString(dataReader["Grade"]);
-                        classRooms.Name = Convert.ToString(dataReader["TeacherName"]);
-                        classRoom.Add(classRooms);
-                    }
-                }
-                return classRoom;
-            }
-        }
+            => GetClassRoomNameAsync().GetAwaiter().GetResult();
 
-        
-
-
-
+        public Task<List<ClassRoom>> GetClassRoomNameAsync()
+            => SelectAllAsync<ClassRoomDbRecord>("GetClassRoomName", suppressErrors: true);
     }
 }

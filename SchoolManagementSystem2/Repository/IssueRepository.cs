@@ -1,147 +1,104 @@
-﻿using System.Data.SqlClient;
+﻿using AutoMapper;
+using Dapper;
 using SchoolManagementSystem2.DataContext;
+using SchoolManagementSystem2.Mappings;
 using SchoolManagementSystem2.Models;
 using System.Data;
-using SchoolManagementSystem2.Extensions;
-using DocumentFormat.OpenXml.InkML;
 
 namespace SchoolManagementSystem2.Repository
 {
-    
-    public class IssueRepository:IIssueRepository
+    public class IssueRepository : GenericRepository<Issue>, IIssueRepository
     {
-        private readonly DbContext _dbContext;
-        public IssueRepository(DbContext dbContext)
+        public IssueRepository(DbContext context, IMapper? mapper = null)
+            : base(context, mapper)
         {
-            _dbContext = dbContext; 
         }
+
         public int InsertUpdateIssue(Issue S)
+            => InsertUpdateIssueAsync(S).GetAwaiter().GetResult();
+
+        public Task<int> InsertUpdateIssueAsync(Issue S)
         {
-            using (var connection = _dbContext.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("InsertUpdateIssue", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                cmd.Parameters.AddWithValue("@IssueId", S.IssueId);
-                cmd.Parameters.AddWithValue("@STUDENTID", S.StudentId);
-                cmd.Parameters.AddWithValue("@TYPE", S.Type);
-                cmd.Parameters.AddWithValue("@DETAILS", S.Details);
-                cmd.Parameters.AddWithValue("@ISRESOLVE", S.IsResolved);
-                cmd.Parameters.AddWithValue("@USERID", S.CreatedBy);
-                SqlParameter outputparamer = new SqlParameter();
-                outputparamer.ParameterName = "@ReturnId";
-                outputparamer.SqlDbType = System.Data.SqlDbType.Int;
-                outputparamer.Direction = System.Data.ParameterDirection.Output;
-                cmd.Parameters.Add(outputparamer);
-                cmd.ExecuteNonQuery();
-                int test = int.Parse(cmd.Parameters["@ReturnId"].Value.ToString());
-                return test;
-                
-            }
-           
+            var dp = new DynamicParameters();
+            dp.Add("@IssueId", S.IssueId);
+            dp.Add("@STUDENTID", S.StudentId);
+            dp.Add("@TYPE", S.Type);
+            dp.Add("@DETAILS", S.Details);
+            dp.Add("@ISRESOLVE", S.IsResolved);
+            dp.Add("@USERID", S.CreatedBy);
+            dp.Add("@ReturnId", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+            return InsertUpdateAsync("InsertUpdateIssue", dp, outputParamName: "@ReturnId");
         }
 
         public PagedResult<Issue> GetIssueList(int pageNo, int pageSize)
+            => GetIssueListAsync(pageNo, pageSize).GetAwaiter().GetResult();
+
+        public PagedResult<Issue> GetIssueList(int pageNo, int pageSize, string? searchTerm)
+            => GetIssueListAsync(pageNo, pageSize, searchTerm).GetAwaiter().GetResult();
+
+        public Task<PagedResult<Issue>> GetIssueListAsync(int pageNo, int pageSize, string? searchTerm)
         {
-            List<Issue> issues = new List<Issue>();
-            using (var connection = _dbContext.CreateConnection())
+            if (string.IsNullOrWhiteSpace(searchTerm))
             {
-                SqlCommand cmd = new SqlCommand("GetIssueList", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@PageNumber", pageNo);
-                cmd.Parameters.AddWithValue("@RowsOfPage", pageSize);
-                
-                SqlParameter outputparameter = new SqlParameter();
-                outputparameter.ParameterName = "@TotalRecords";
-                outputparameter.SqlDbType = System.Data.SqlDbType.Int;
-                outputparameter.Direction = System.Data.ParameterDirection.Output;
-                cmd.Parameters.Add(outputparameter);
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = cmd;
-                connection.Open();
-                DataSet ds = new DataSet();
-                da.Fill(ds, "ds");
-                connection.Close();
-                for (int i = 0; i < ds.Tables[0].Rows.Count; i++)
-                {
-                    var issue = new Issue();
-                    {
-                        issue.IssueId = Convert.ToInt32(ds.Tables[0].Rows[i]["IssueId"]);
-                        issue.Name = Convert.ToString(ds.Tables[0].Rows[i]["Name"]);
-                        issue.Type = Convert.ToString(ds.Tables[0].Rows[i]["type"]);
-                        issue.IsResolved = Convert.ToBoolean(ds.Tables[0].Rows[i]["IsResolve"]);
-                        issues.Add(issue);
-                    }
-                }
-                int TotalRecords = int.Parse(cmd.Parameters["@TotalRecords"].Value.ToString());
-                return issues.GetPaged<Issue>(TotalRecords, pageNo, pageSize, "");
+                return GetIssueListAsync(pageNo, pageSize);
             }
 
+            const string countSql = @"
+                SELECT COUNT(*)
+                FROM tblIssue i
+                INNER JOIN tblStudent s ON i.StudentId = s.StudentId
+                WHERE ISNULL(i.IsDelete, 0) = 0
+                  AND (
+                      s.Name LIKE @Search ESCAPE '\'
+                      OR i.Type LIKE @Search ESCAPE '\'
+                      OR CASE WHEN i.IsResolve = 1 THEN 'Yes' ELSE 'No' END LIKE @Search ESCAPE '\'
+                  );";
 
+            const string dataSql = @"
+                WITH FilteredIssues AS (
+                    SELECT
+                        ROW_NUMBER() OVER (ORDER BY i.IssueId DESC) AS RowNumber,
+                        i.IssueId,
+                        s.Name,
+                        i.Type,
+                        i.IsResolve
+                    FROM tblIssue i
+                    INNER JOIN tblStudent s ON i.StudentId = s.StudentId
+                    WHERE ISNULL(i.IsDelete, 0) = 0
+                      AND (
+                          s.Name LIKE @Search ESCAPE '\'
+                          OR i.Type LIKE @Search ESCAPE '\'
+                          OR CASE WHEN i.IsResolve = 1 THEN 'Yes' ELSE 'No' END LIKE @Search ESCAPE '\'
+                      )
+                )
+                SELECT IssueId, Name, Type, IsResolve
+                FROM FilteredIssues
+                WHERE RowNumber BETWEEN ((@PageNumber - 1) * @RowsOfPage + 1) AND (@PageNumber * @RowsOfPage)
+                ORDER BY RowNumber;";
+
+            return SearchPagedAsync<IssueDbRecord>(countSql, dataSql, searchTerm, pageNo, pageSize, "Issue");
         }
+
+        public Task<PagedResult<Issue>> GetIssueListAsync(int pageNo, int pageSize)
+            => GetPagedListAsync<IssueDbRecord>("GetIssueList", pageNo, pageSize, "Issue");
+
+        public Issue? GetIssueById(int? id)
+            => GetIssueByIdAsync(id).GetAwaiter().GetResult();
+
+        public Task<Issue?> GetIssueByIdAsync(int? id)
+            => GetByIdAsync<IssueDbRecord>("GetIssueById", "@IssueId", id);
 
         public int DeleteIssue(int? id)
-        {
-            using (var connection = _dbContext.CreateConnection())
-            {
-                var cmd = new SqlCommand("DeleteIssue", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@IssueId", id);
-                return cmd.ExecuteNonQuery();
-            }
+            => DeleteIssueAsync(id).GetAwaiter().GetResult();
 
-        }
-
-        
-
-        public Issue GetIssueById(int? id)
-        {
-            Issue issue = new Issue();
-            using (var connection = _dbContext.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("GetIssueById", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                cmd.Parameters.AddWithValue("@IssueId", id);
-                SqlDataReader dataReader = cmd.ExecuteReader();
-                while (dataReader.Read())
-                {
-                    issue.IssueId = Convert.ToInt32(dataReader["IssueId"]);
-                    issue.StudentId = Convert.ToInt32(dataReader["StudentId"]);
-                    issue.Type = Convert.ToString(dataReader["Type"]);
-                    issue.Details = Convert.ToString(dataReader["Details"]);
-                    issue.IsResolved = Convert.ToBoolean(dataReader["IsResolve"]);
-                    issue.ModifiedBy = Convert.ToInt32(dataReader["ModifiedBy"]);
-                }
-                return issue;
-            }
-        }
+        public Task<int> DeleteIssueAsync(int? id)
+            => DeleteAsync("DeleteIssue", "@IssueId", id);
 
         public List<Issue> GetIssue()
-        {
-            List<Issue> issues = new List<Issue>();
-            using (var connection = _dbContext.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("GetIssue", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                SqlDataReader dataReader = cmd.ExecuteReader();
-                while (dataReader.Read())
-                {
-                    var issue = new Issue();
-                    {
-                        issue.IssueId = Convert.ToInt32(dataReader["IssueId"]);
-                        issue.Name = Convert.ToString(dataReader["StudentName"]);
-                        issue.Type = Convert.ToString(dataReader["Type"]);
-                        issue.IsResolved = Convert.ToBoolean(dataReader["IsResolve"]);
+            => GetIssueAsync().GetAwaiter().GetResult();
 
-                        issues.Add(issue);
-                    }
-                }
-                return issues;
-            }
-        }
+        public Task<List<Issue>> GetIssueAsync()
+            => SelectAllAsync<IssueDbRecord>("GetIssue");
     }
 }

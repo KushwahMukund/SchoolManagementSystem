@@ -16,40 +16,43 @@
         <li class="nav-item dropdown">
             <a class="nav-link" data-toggle="dropdown" href="#">
                 <i class="far fa-comments"></i>
-                <span class="badge badge-danger navbar-badge">3</span>
+                <span class="badge badge-danger navbar-badge">@(Model?.Count ?? 0)</span>
             </a>
             <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
 
 
-                @foreach (var item in Model)
+                @if (Model != null)
                 {
-                    <a href="#" class="dropdown-item">
-                        <!-- Message Start -->
-                        <div class="media">
-                            <img src="~/dist/img/user1-128x128.jpg" alt="User Avatar" class="img-size-50 mr-3 img-circle">
-                            <div class="media-body">
-                                <h3 class="dropdown-item-title">
+                    @foreach (var item in Model)
+                    {
+                        <a href="#" class="dropdown-item">
+                            <!-- Message Start -->
+                            <div class="media">
+                                <img src="~/dist/img/user1-128x128.jpg" alt="User Avatar" class="img-size-50 mr-3 img-circle">
+                                <div class="media-body">
+                                    <h3 class="dropdown-item-title">
 
-                                    @if (item.Priority == 1)
-                                    {
-                                        <span class="float-right text-sm text-danger"><i class="fas fa-star"></i></span>
-                                    }
-                                    @if (item.Priority == 2)
-                                    {
-                                        <span class="float-right text-sm text-warning"><i class="fas fa-star"></i></span>
-                                    }
-                                    @if (item.Priority == 3)
-                                    {
-                                        <span class="float-right text-sm text-muted"><i class="fas fa-star"></i></span>
-                                    }
-                                </h3>
-                                <p class="text-sm">@item.Message</p>
-                                <p class="text-sm text-muted"><i class="far fa-clock mr-1"></i>@item.CompleteTime Ago</p>
+                                        @if (item.Priority == 1)
+                                        {
+                                            <span class="float-right text-sm text-danger"><i class="fas fa-star"></i></span>
+                                        }
+                                        @if (item.Priority == 2)
+                                        {
+                                            <span class="float-right text-sm text-warning"><i class="fas fa-star"></i></span>
+                                        }
+                                        @if (item.Priority == 3)
+                                        {
+                                            <span class="float-right text-sm text-muted"><i class="fas fa-star"></i></span>
+                                        }
+                                    </h3>
+                                    <p class="text-sm">@item.Message</p>
+                                    <p class="text-sm text-muted"><i class="far fa-clock mr-1"></i>@item.CompleteTime Ago</p>
+                                </div>
                             </div>
-                        </div>
-                        <!-- Message End -->
-                    </a>
-                    <div class="dropdown-divider"></div>
+                            <!-- Message End -->
+                        </a>
+                        <div class="dropdown-divider"></div>
+                    }
                 }
 
                 <a href="/BroadCast/Index" class="dropdown-item dropdown-footer">See All Messages</a>
@@ -57,8 +60,8 @@
         </li>
         <!-- Notifications Dropdown Menu -->
         <li class="nav-item">
-            <a class="nav-link" href="/Login/Index">
-                Log Out
+            <a class="nav-link text-danger font-weight-bold" href="/Login/SignOutGet">
+                <i class="fas fa-sign-out-alt mr-1"></i> Log Out
             </a>
         </li>
     </ul>

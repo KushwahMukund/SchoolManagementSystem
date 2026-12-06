@@ -1,101 +1,76 @@
 ﻿@model IEnumerable<SchoolManagementSystem2.Models.Result>
-
+@{
+    var resultList = Model?.ToList() ?? new List<SchoolManagementSystem2.Models.Result>();
+    var first = resultList.FirstOrDefault();
+    int totalMarks = resultList.Sum(x => x.Marks);
+    double percentage = resultList.Count > 0 ? Math.Round(resultList.Average(x => (double)x.Marks), 2) : 0;
+}
 
 <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">Result</h5>
-
+                <h5 class="modal-title" id="exampleModalLabel">
+                    Result @(first != null ? $"- {first.ExamTypeDescription} Exam" : string.Empty)
+                </h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
-@*                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-*@            </div>
-            <div class="table-responsive">
-                <table class="table text-start align-middle table-bordered table-hover mb-0">
-                    <thead>
-                        <tr>
-                            <th scope="col">Name</th>
-                            @foreach (var Item in Model)
-                            {
-                                <td>
-                                    @Html.DisplayFor(modelItem => Item.StudentName)
-                                </td>
-                                break;
-                            }
-                        </tr>
-                        <tr>
-                            <th scope="col">Section</th>
-                            @foreach (var Item in Model)
-                            {
-                                <td>
-                                    @Html.DisplayFor(modelItem => Item.Section)
-                                </td>
-                                break;
-                            }
-                        </tr>
-                        <tr>
-                            <th scope="col">Subject</th>
-                            <th scope="col">Marks</th>
-                        </tr>
-
-                    </thead>
-                    <tbody>
-                        @foreach (var Item in Model)
-                        {
+            </div>
+            <div class="modal-body p-0">
+                <div class="table-responsive">
+                    <table class="table text-start align-middle table-bordered table-hover mb-0">
+                        <thead>
                             <tr>
-
-                                <td>
-                                    @Html.DisplayFor(modelItem => Item.SubjcetName)
-                                </td>
-                                <td>
-                                    @Html.DisplayFor(modelItem => Item.Marks)
-                                </td>
-
+                                <th scope="col">Name</th>
+                                <td colspan="2">@(first?.StudentName ?? "-")</td>
                             </tr>
-                        }
-                        <tr>
-                            <th>Total Marks</th>
-
-                            @{
-                                int t = 0;
-                                @foreach (var Item in Model)
+                            <tr>
+                                <th scope="col">Standard</th>
+                                <td colspan="2">@(first?.StandardLabel ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th scope="col">Exam Type</th>
+                                <td colspan="2">@(first?.ExamTypeDescription ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th scope="col">Exam Name</th>
+                                <th scope="col">Subject</th>
+                                <th scope="col">Marks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (resultList.Count > 0)
+                            {
+                                @foreach (var item in resultList)
                                 {
-                                    int total = Item.Marks;
-                                  
-                                    t = t + total;
-
+                                    <tr>
+                                        <td>@(string.IsNullOrWhiteSpace(item.ExamName) ? item.ExamTypeDescription : item.ExamName)</td>
+                                        <td>@item.SubjectName</td>
+                                        <td>@item.Marks</td>
+                                    </tr>
                                 }
-                                <td>@t</td>
+                                <tr>
+                                    <th colspan="2">Total Marks</th>
+                                    <td><strong>@totalMarks</strong></td>
+                                </tr>
+                                <tr>
+                                    <th colspan="2">Percentage</th>
+                                    <td><strong>@percentage.ToString("0.##")%</strong></td>
+                                </tr>
                             }
-                        </tr>
-                        <tr>
-                            <th>Percentage</th>
-                            @{
-                                float Percentage = 0;
-                                float s = 0;
-                                int a = 0;
-                                @foreach (var Item in Model)
-                                {
-                                    float total = Item.Marks;
-                                    
-                                    s = s + total;
-                                    a++;
-
-
-                                }
-                                Percentage = s / a;
-                                <td>@Percentage%</td>
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted">No subject marks found.</td>
+                                </tr>
                             }
-                        </tr>
-
-                    </tbody>
-                </table>
+                        </tbody>
+                    </table>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-
             </div>
         </div>
     </div>

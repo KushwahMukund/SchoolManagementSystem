@@ -29,6 +29,7 @@
     <link rel="stylesheet" href="~/plugins/summernote/summernote-bs4.min.css">
     <link href="~/plugins/select2/css/select2.min.css" rel="stylesheet" />
     <link href="~/plugins/daterangepicker/daterangepicker.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/plugins/toastr/toastr.min.css">
 </head>
 <body class="hold-transition sidebar-mini layout-fixed">
     <div class="wrapper">
@@ -39,10 +40,10 @@
         </div>
 
         <!-- Navbar -->
-        @Html.Partial("_Navbar.cshtml", _broadCastRepository.GetBroadCastMessage())
+        @await Html.PartialAsync("_Navbar.cshtml", _broadCastRepository.GetBroadCastMessage() ?? new List<BroadCast>())
         <!-- /.navbar -->
         <!-- Main Sidebar Container -->
-        @Html.Partial("_SideMenu.cshtml")
+        @await Html.PartialAsync("_SideMenu.cshtml")
 
 
 
@@ -93,7 +94,9 @@
     <!-- AdminLTE for demo purposes -->
     <script src="~/dist/js/demo.js"></script>
     <!-- AdminLTE dashboard demo (This is only for demo purposes) -->
-    <script src="~/js/site.js"></script>
+    <script src="~/plugins/toastr/toastr.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/dist/js/common/tableSearch.js" asp-append-version="true"></script>
     <script src="~/dist/js/select2.min.js"></script>
   <!--    <script src="~/dist/js/pages/dashboard.js"></script>-->
      <script src="~/dist/js/attendenceclass/attendenceclass.js"></script>
@@ -107,6 +110,7 @@
  @*    <script src="~/dist/js/broadcastmessage/broadcastmessage.js"></script>
     <script src="~/dist/js/directchat.js"></script>
     <script src="~/dist/js/chat/chat.js"></script> *@
+    @await Html.PartialAsync("~/Views/Shared/_MessagePartial.cshtml")
     @RenderSection("Scripts", required: false)
 
 </body>

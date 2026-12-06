@@ -1,17 +1,18 @@
 @model SchoolManagementSystem2.Models.Subject
 
-
 <div class="content-wrapper pt-4 px-4">
-
     <section class="content">
         <div class="container-fluid">
             <div class="row g-4">
-
                 <div class="col-sm-12 col-xl-6">
                     <div class="card card-primary rounded h-100 p-4">
-
-                        <form asp-action="Create" formaction="post">
-                            @Html.HiddenFor(model =>model.SubjectId)
+                        <form asp-action="Create" method="post">
+                            @Html.HiddenFor(model => model.SubjectId)
+                            <div class="mb-3">
+                                <label asp-for="SubjectCode" class="form-label">Subject Code</label>
+                                <input asp-for="SubjectCode" class="form-control" placeholder="e.g. SUB101" />
+                                <span asp-validation-for="SubjectCode" class="text-danger"></span>
+                            </div>
                             <div class="mb-3">
                                 <label asp-for="Name" class="form-label">Subject</label>
                                 <input asp-for="Name" class="form-control" />
@@ -19,10 +20,28 @@
                             </div>
                             <div class="mb-3">
                                 <label asp-for="Grade" class="form-label">Grade</label>
-                                <input asp-for="Grade" class="form-control">
+                                <input asp-for="Grade" class="form-control" />
                                 <span asp-validation-for="Grade" class="text-danger"></span>
                             </div>
-                            <div class="mb-3 ">
+                            <div class="mb-3">
+                                <label asp-for="SubjectType" class="form-label">Subject Type</label>
+                                <select asp-for="SubjectType" class="form-control">
+                                    <option value="">-- Select Subject Type --</option>
+                                    <option value="Core">Core</option>
+                                    <option value="Optional">Optional</option>
+                                </select>
+                                <span asp-validation-for="SubjectType" class="text-danger"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Status" class="form-label">Status</label>
+                                <select asp-for="Status" class="form-control">
+                                    <option value="">-- Select Status --</option>
+                                    <option value="Active">Active</option>
+                                    <option value="Inactive">Inactive</option>
+                                </select>
+                                <span asp-validation-for="Status" class="text-danger"></span>
+                            </div>
+                            <div class="mb-3">
                                 <label asp-for="Description" class="form-label">Description</label>
                                 <textarea asp-for="Description" class="form-control"></textarea>
                                 <span asp-validation-for="Description" class="text-danger"></span>
@@ -30,27 +49,14 @@
 
                             <button type="submit" class="btn btn-primary mb-2">Save</button>
                             <button type="button" onclick="location.href='@Url.Action("Index", "Subject")'" class="btn btn-primary mb-2" style="float:right;">Back</button>
-
                         </form>
-
-
                     </div>
                 </div>
             </div>
         </div>
     </section>
-
 </div>
+
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
 }
-
-
-
-
-
-
-
-
-
-
