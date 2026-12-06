@@ -1,32 +1,39 @@
 using SchoolManagementSystem2.DataContext;
 using SchoolManagementSystem2.Repository;
-using SchoolManagementSystem2.SubjectRepository;
+using SchoolManagementSystem2.Services.Export;
+using SchoolManagementSystem2.Services.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Data Context
 builder.Services.AddSingleton<DbContext>();
 
+// Services
+builder.Services.AddSingleton<IPasswordHasherService, PasswordHasherService>();
+builder.Services.AddSingleton<IExcelExportService, ClosedXmlExcelExportService>();
+
+// HttpContextAccessor
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddTransient<ISubjectRepository, SubjectRepository>();
-builder.Services.AddTransient<ITeacherRepository, TeacherRepository>();
-builder.Services.AddTransient<ILoginRepository, LoginRepository>();
-builder.Services.AddTransient<IStudentRepository, StudentRepository>();
-builder.Services.AddTransient<IExamRepository, ExamRepository>();
-builder.Services.AddTransient<IClassRoomRepository, ClassRoomRepository>();
-builder.Services.AddTransient<IClassRoomStudentRepository, ClassRoomStudentRepository>();
-builder.Services.AddTransient<IAttendenceRepository, AttendenceRepository>();
-builder.Services.AddTransient<ITimeTableRepository, TimeTableRepository>();
-builder.Services.AddTransient<IIssueRepository, IssueRepository>();
-builder.Services.AddTransient<IResultRepository, ResultRepository>();
-builder.Services.AddTransient<IAverageResultRepository, AverageResultRepository>();
-builder.Services.AddTransient<ITeacherAttendenceRepository, TeacherAttendenceRespository>();
-builder.Services.AddTransient<IRoleManagementRepository, RoleManagementRepository>();
-builder.Services.AddTransient<IBroadCastRepository, BroadCastRepository>();
-builder.Services.AddTransient<IDirectChatRepository, DirectChatRepository>();
+
+// Repositories
+builder.Services.AddScoped<ISubjectRepository, SubjectRepository>();
+builder.Services.AddScoped<ITeacherRepository, TeacherRepository>();
+builder.Services.AddScoped<ILoginRepository, LoginRepository>();
+builder.Services.AddScoped<IStudentRepository, StudentRepository>();
+builder.Services.AddScoped<IExamRepository, ExamRepository>();
+builder.Services.AddScoped<IClassRoomRepository, ClassRoomRepository>();
+builder.Services.AddScoped<IClassRoomStudentRepository, ClassRoomStudentRepository>();
+builder.Services.AddScoped<IAttendenceRepository, AttendenceRepository>();
+builder.Services.AddScoped<ITimeTableRepository, TimeTableRepository>();
+builder.Services.AddScoped<IIssueRepository, IssueRepository>();
+builder.Services.AddScoped<IResultRepository, ResultRepository>();
+builder.Services.AddScoped<IAverageResultRepository, AverageResultRepository>();
+builder.Services.AddScoped<ITeacherAttendenceRepository, TeacherAttendenceRespository>();
+builder.Services.AddScoped<IRoleManagementRepository, RoleManagementRepository>();
+builder.Services.AddScoped<IBroadCastRepository, BroadCastRepository>();
+builder.Services.AddScoped<IDirectChatRepository, DirectChatRepository>();
 
 builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -40,9 +47,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
 app.UseAuthorization();
-
 app.MapControllers();
 
 app.Run();

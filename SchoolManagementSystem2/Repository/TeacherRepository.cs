@@ -1,200 +1,157 @@
-﻿using SchoolManagementSystem2.DataContext;
+﻿using AutoMapper;
+using Dapper;
+using SchoolManagementSystem2.DataContext;
+using SchoolManagementSystem2.Mappings;
 using SchoolManagementSystem2.Models;
-using System.Data.SqlClient;
+using SchoolManagementSystem2.Services.Security;
 using System.Data;
-using SchoolManagementSystem2.Extensions;
 
-namespace SchoolManagementSystem2.SubjectRepository
+namespace SchoolManagementSystem2.Repository
 {
-    public class TeacherRepository : ITeacherRepository
+    public class TeacherRepository : GenericRepository<Teacher>, ITeacherRepository
     {
-        private readonly DbContext dbContext;
-        public TeacherRepository(DbContext context)
+        private readonly IPasswordHasherService? _passwordHasher;
+
+        public TeacherRepository(
+            DbContext context,
+            IPasswordHasherService? passwordHasher = null,
+            IMapper? mapper = null)
+            : base(context, mapper)
         {
-            dbContext = context;
+            _passwordHasher = passwordHasher;
         }
 
         public PagedResult<Teacher> GetTeacherList(int pageNo, int pageSize)
+            => GetTeacherListAsync(pageNo, pageSize).GetAwaiter().GetResult();
+
+        public PagedResult<Teacher> GetTeacherList(int pageNo, int pageSize, string? searchTerm)
+            => GetTeacherListAsync(pageNo, pageSize, searchTerm).GetAwaiter().GetResult();
+
+        public Task<PagedResult<Teacher>> GetTeacherListAsync(int pageNo, int pageSize, string? searchTerm)
         {
-            List<Teacher> teachers = new List<Teacher>();
-            using (var connection = dbContext.CreateConnection())
+            if (string.IsNullOrWhiteSpace(searchTerm))
             {
-                SqlCommand cmd = new SqlCommand("GetTeacherList", (SqlConnection)connection);
-               
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@PageNumber", pageNo);
-                cmd.Parameters.AddWithValue("@RowsOfPage", pageSize);
-                SqlParameter ReturnDuplicate = new SqlParameter();
-                ReturnDuplicate.ParameterName = "@TotalRecords";
-                ReturnDuplicate.SqlDbType = System.Data.SqlDbType.Int;
-                ReturnDuplicate.Direction = System.Data.ParameterDirection.Output;
-                cmd.Parameters.Add(ReturnDuplicate);
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = cmd;
-                connection.Open();
-                DataSet ds= new DataSet();
-                da.Fill(ds, "ds");
-                connection.Close();
-
-                for (int i = 0; i < ds.Tables[0].Rows.Count; i++)
-                {
-                    var teacher = new Teacher();
-                    {
-                        teacher.TeacherId = Convert.ToInt32(ds.Tables[0].Rows[i]["TeacherId"]);
-                        teacher.Email = Convert.ToString(ds.Tables[0].Rows[i]["Email"]);
-                        teacher.Name = Convert.ToString(ds.Tables[0].Rows[i]["Name"]);
-                        teacher.DateOfBirth = Convert.ToDateTime(ds.Tables[0].Rows[i]["DateOfBirth"]);
-                        teacher.Sex = Convert.ToString(ds.Tables[0].Rows[i]["Sex"]);
-                        teacher.Phone = Convert.ToString(ds.Tables[0].Rows[i]["Phone"]);
-                        teacher.Image = Convert.ToString(ds.Tables[0].Rows[i]["Image"]);
-                        teacher.DateOfJoining = Convert.ToDateTime(ds.Tables[0].Rows[i]["DateOfJoining"]);
-                        teachers.Add(teacher);
-                    }
-                }
-                int TotalRecords = int.Parse(cmd.Parameters["@TotalRecords"].Value.ToString());
-                return teachers.GetPaged<Teacher>(TotalRecords, pageNo, pageSize, "");
+                return GetTeacherListAsync(pageNo, pageSize);
             }
-            
 
+            const string countSql = @"
+                SELECT COUNT(*)
+                FROM tblTeacher
+                WHERE ISNULL(IsDelete, 0) = 0
+                  AND (
+                      Name LIKE @Search ESCAPE '\'
+                      OR Email LIKE @Search ESCAPE '\'
+                      OR Phone LIKE @Search ESCAPE '\'
+                      OR ISNULL(Sex, '') LIKE @Search ESCAPE '\'
+                      OR ISNULL(EmployeeId, '') LIKE @Search ESCAPE '\'
+                      OR ISNULL(Designation, '') LIKE @Search ESCAPE '\'
+                      OR ISNULL(Specialization, '') LIKE @Search ESCAPE '\'
+                      OR ISNULL(Qualification, '') LIKE @Search ESCAPE '\'
+                      OR ISNULL(EmploymentType, '') LIKE @Search ESCAPE '\'
+                      OR ISNULL(Status, '') LIKE @Search ESCAPE '\'
+                      OR ISNULL(EmergencyContact, '') LIKE @Search ESCAPE '\'
+                      OR ISNULL(BloodGroup, '') LIKE @Search ESCAPE '\'
+                  );";
+
+            const string dataSql = @"
+                WITH FilteredTeachers AS (
+                    SELECT
+                        ROW_NUMBER() OVER (ORDER BY TeacherId DESC) AS RowNumber,
+                        TeacherId, EmployeeId, Email, Name, DateOfBirth, Sex, Address, Phone,
+                        Designation, Specialization, Qualification, EmploymentType, Status,
+                        EmergencyContact, BloodGroup, DateOfJoining, Image
+                    FROM tblTeacher
+                    WHERE ISNULL(IsDelete, 0) = 0
+                      AND (
+                          Name LIKE @Search ESCAPE '\'
+                          OR Email LIKE @Search ESCAPE '\'
+                          OR Phone LIKE @Search ESCAPE '\'
+                          OR ISNULL(Sex, '') LIKE @Search ESCAPE '\'
+                          OR ISNULL(EmployeeId, '') LIKE @Search ESCAPE '\'
+                          OR ISNULL(Designation, '') LIKE @Search ESCAPE '\'
+                          OR ISNULL(Specialization, '') LIKE @Search ESCAPE '\'
+                          OR ISNULL(Qualification, '') LIKE @Search ESCAPE '\'
+                          OR ISNULL(EmploymentType, '') LIKE @Search ESCAPE '\'
+                          OR ISNULL(Status, '') LIKE @Search ESCAPE '\'
+                          OR ISNULL(EmergencyContact, '') LIKE @Search ESCAPE '\'
+                          OR ISNULL(BloodGroup, '') LIKE @Search ESCAPE '\'
+                      )
+                )
+                SELECT TeacherId, EmployeeId, Email, Name, DateOfBirth, Sex, Address, Phone,
+                       Designation, Specialization, Qualification, EmploymentType, Status,
+                       EmergencyContact, BloodGroup, DateOfJoining, Image
+                FROM FilteredTeachers
+                WHERE RowNumber BETWEEN ((@PageNumber - 1) * @RowsOfPage + 1) AND (@PageNumber * @RowsOfPage)
+                ORDER BY RowNumber;";
+
+            return SearchPagedAsync<TeacherDbRecord>(countSql, dataSql, searchTerm, pageNo, pageSize, "Teacher");
         }
+
+        public Task<PagedResult<Teacher>> GetTeacherListAsync(int pageNo, int pageSize)
+            => GetPagedListAsync<TeacherDbRecord>("GetTeacherList", pageNo, pageSize, "Teacher", fallbackToItemCount: true);
 
         public int InsertUpdateTeacher(Teacher t)
+            => InsertUpdateTeacherAsync(t).GetAwaiter().GetResult();
+
+        public Task<int> InsertUpdateTeacherAsync(Teacher t)
         {
-            using (var connection = dbContext.CreateConnection())
+            ArgumentNullException.ThrowIfNull(t);
+
+            string passwordToSave = t.Password ?? string.Empty;
+            if (_passwordHasher != null && !string.IsNullOrWhiteSpace(passwordToSave) &&
+                !passwordToSave.StartsWith("$2a$") && !passwordToSave.StartsWith("$2b$"))
             {
-                SqlCommand cmd = new SqlCommand("InsertUpdateTeacher", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                cmd.Parameters.AddWithValue("@TeacherId", t.TeacherId);
-                cmd.Parameters.AddWithValue("@Email", t.Email);
-                cmd.Parameters.AddWithValue("@Password", t.Password);
-                cmd.Parameters.AddWithValue("@Name", t.Name);
-                cmd.Parameters.AddWithValue("@DateOfBirth", t.DateOfBirth);
-                cmd.Parameters.AddWithValue("@Sex", t.Sex);
-                cmd.Parameters.AddWithValue("@Image", t.Image);
-                cmd.Parameters.AddWithValue("@Address", t.Address);
-                cmd.Parameters.AddWithValue("@Phone", t.Phone);
-                cmd.Parameters.AddWithValue("@DateOfJoining", t.DateOfJoining);
-                cmd.Parameters.AddWithValue("@UserId", t.CreatedBy);
-                SqlParameter outPutParameter = new SqlParameter();
-                outPutParameter.ParameterName = "@ReturnId";
-                outPutParameter.SqlDbType = System.Data.SqlDbType.Int;
-                outPutParameter.Direction = System.Data.ParameterDirection.Output;
-                cmd.Parameters.Add(outPutParameter);
-                SqlParameter ReturnDuplicate=new SqlParameter();
-                ReturnDuplicate.ParameterName = "@ReturnDuplicate";
-                ReturnDuplicate.SqlDbType = System.Data.SqlDbType.Int;
-                ReturnDuplicate.Direction = System.Data.ParameterDirection.Output;
-                cmd.Parameters.Add(ReturnDuplicate);
-                cmd.ExecuteScalar();
-                
-                int test = int.Parse(cmd.Parameters["@ReturnDuplicate"].Value.ToString());
-
-                return test;
-
-
-
+                passwordToSave = _passwordHasher.HashPassword(passwordToSave);
             }
 
+            var dp = new DynamicParameters();
+            dp.Add("@TeacherId", t.TeacherId);
+            dp.Add("@Email", t.Email?.Trim() ?? string.Empty);
+            dp.Add("@Password", passwordToSave);
+            dp.Add("@Name", t.Name?.Trim() ?? string.Empty);
+            dp.Add("@DateOfBirth", t.DateOfBirth == default ? null : t.DateOfBirth);
+            dp.Add("@Sex", t.Sex?.Trim() ?? string.Empty);
+            dp.Add("@Address", t.Address?.Trim() ?? string.Empty);
+            dp.Add("@Phone", t.Phone?.Trim() ?? string.Empty);
+            dp.Add("@Image", t.Image?.Trim() ?? string.Empty);
+            dp.Add("@DateOfJoining", t.DateOfJoining == default ? DateTime.Now : t.DateOfJoining);
+            dp.Add("@UserId", t.CreatedBy);
+            dp.Add("@EmployeeId", t.EmployeeId?.Trim() ?? string.Empty);
+            dp.Add("@Designation", t.Designation?.Trim() ?? string.Empty);
+            dp.Add("@Specialization", t.Specialization?.Trim() ?? string.Empty);
+            dp.Add("@Qualification", t.Qualification?.Trim() ?? string.Empty);
+            dp.Add("@EmploymentType", t.EmploymentType?.Trim() ?? string.Empty);
+            dp.Add("@Status", string.IsNullOrWhiteSpace(t.Status) ? "Active" : t.Status.Trim());
+            dp.Add("@EmergencyContact", t.EmergencyContact?.Trim() ?? string.Empty);
+            dp.Add("@BloodGroup", t.BloodGroup?.Trim() ?? string.Empty);
+            dp.Add("@ReturnId", dbType: DbType.Int32, direction: ParameterDirection.Output);
+            dp.Add("@ReturnDuplicate", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+            return InsertUpdateAsync("InsertUpdateTeacher", dp, outputParamName: "@ReturnDuplicate", duplicateKeyReturnValue: 2);
         }
 
-        public Teacher GetTeacherById(int? id)
-        {
-            Teacher teacher = new Teacher();
-            using (var connection = dbContext.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("GetTeacherById", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                cmd.Parameters.AddWithValue("@TeacherId", id);
-                SqlDataReader dataReader = cmd.ExecuteReader();
-                while (dataReader.Read())
-                {
-                    teacher.TeacherId = Convert.ToInt32(dataReader["TeacherId"]);
-                    teacher.Email = Convert.ToString(dataReader["Email"]);
-                    teacher.Password = Convert.ToString(dataReader["Password"]);
-                    teacher.Name = Convert.ToString(dataReader["Name"]);
-                    teacher.DateOfBirth = Convert.ToDateTime(dataReader["DateOfBirth"]);
-                    teacher.Sex = Convert.ToString(dataReader["Sex"]);
-                    teacher.Address = Convert.ToString(dataReader["Address"]);
-                    teacher.Phone = Convert.ToString(dataReader["Phone"]);
-                    teacher.Image = Convert.ToString(dataReader["Image"]);
-                    teacher.ModifiedBy = Convert.ToInt32(dataReader["ModifiedBy"]);
-                }
-                return teacher;         
-            }
-        }
+        public Teacher? GetTeacherById(int? id)
+            => GetTeacherByIdAsync(id).GetAwaiter().GetResult();
+
+        public Task<Teacher?> GetTeacherByIdAsync(int? id)
+            => GetByIdAsync<TeacherDbRecord>("GetTeacherById", "@TeacherId", id);
 
         public int DeleteTeacher(int? id)
-        {
-            using (var connection = dbContext.CreateConnection())
-            {
-                var cmd = new SqlCommand("DeleteTeacher", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@TeacherId", id);
-                return cmd.ExecuteNonQuery();
-            }
+            => DeleteTeacherAsync(id).GetAwaiter().GetResult();
 
-        }
-
-       
+        public Task<int> DeleteTeacherAsync(int? id)
+            => DeleteAsync("DeleteTeacher", "@TeacherId", id);
 
         public List<Teacher> GetTeachers()
-        {
-            List<Teacher> teacher = new List<Teacher>();
-            using (var connection = dbContext.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("GetTeachers", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                SqlDataReader dataReader = cmd.ExecuteReader();
-                while (dataReader.Read())
-                {
-                    var teachers = new Teacher();
-                    {
-                        teachers.TeacherId = Convert.ToInt32(dataReader["TeacherId"]);
-                        teachers.Name = Convert.ToString(dataReader["Name"]);
-                        teachers.Email = Convert.ToString(dataReader["Email"]);
-                        teachers.DateOfJoining = Convert.ToDateTime(dataReader["DateOfJoining"]);
-                        teachers.Phone = Convert.ToString(dataReader["Phone"]);
-                        teachers.Image = Convert.ToString(dataReader["Image"]);
-                        teachers.DateOfBirth = Convert.ToDateTime(dataReader["DateOfBirth"]);
-                        teacher.Add(teachers);
-                    }
-                }
-                return teacher;
-            }
-        }
+            => GetTeachersAsync().GetAwaiter().GetResult();
 
-
+        public Task<List<Teacher>> GetTeachersAsync()
+            => SelectAllAsync<TeacherDbRecord>("GetTeachers", suppressErrors: true);
 
         public List<Teacher> GetTeacherAttendence()
-        {
-            List<Teacher> teachers = new List<Teacher>();
-            using (var connection = dbContext.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("GetTeacherAttendence", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                
-                connection.Open();
+            => GetTeacherAttendenceAsync().GetAwaiter().GetResult();
 
-                SqlDataReader dataReader = cmd.ExecuteReader();
-                while (dataReader.Read())
-                {
-                    var teacher = new Teacher();
-                    {
-                        teacher.TeacherId = Convert.ToInt32(dataReader["TeacherId"]);
-                        teacher.Name = Convert.ToString(dataReader["Name"]);
-                        teacher.Status = Convert.ToBoolean(dataReader["Status"]);
-                        teachers.Add(teacher);
-                    }
-                }
-                return teachers;
-            }
-        }
-
-
+        public Task<List<Teacher>> GetTeacherAttendenceAsync()
+            => SelectAllAsync<TeacherDbRecord>("GetTeacherAttendence", suppressErrors: true);
     }
 }

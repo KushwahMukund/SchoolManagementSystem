@@ -1,19 +1,33 @@
 ﻿@model List<SchoolManagementSystem2.Models.Teacher>
 <div class="content-wrapper pt-4 px-4">
+    <div class="row mb-2 align-items-center">
+        <div class="col-sm-12 col-xl-6 d-flex flex-wrap align-items-center justify-content-between">
+            <div class="input-group mb-2" style="width: 280px;">
+                <div class="input-group-prepend">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                </div>
+                <input type="search"
+                       id="teacherAttendenceSearchInput"
+                       class="form-control live-search-input"
+                       data-client-only="true"
+                       data-target="#teacherAttendenceContainer"
+                       data-colspan="2"
+                       data-empty-message="No teachers found."
+                       placeholder="Search teacher..."
+                       aria-label="Search teachers for attendance"
+                       autocomplete="off" />
+            </div>
+        </div>
+    </div>
     <div class="row g-4">
-
         <div class="col-sm-12 col-xl-6">
-
-
-
-            <div class="card card-body rounded h-100 p-4">
+            <div class="card card-body rounded h-100 p-4" id="teacherAttendenceContainer">
                 <div id="MessagePartial">
                 </div>
                 <form asp-action="Create" id="SaveAttendence">
-                    <div id="date" class="col-sm-12 col-xl-12 ">
+                    <div id="date" class="col-sm-12 col-xl-12 mb-2">
                         Date :@(DateTime.Now.ToString("dd-MM-yyyy"))
                     </div>
-                   
 
                     <table class="table" id="teacherAttendence">
                         <thead>
@@ -27,14 +41,13 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @if (Model.Count == 0)
+                            @if (Model == null || Model.Count == 0)
                             {
                                 <tr>
                                     <td colspan="2">No Records Found</td>
-
                                 </tr>
                             }
-                            @if (Model.Count > 0)
+                            @if (Model != null && Model.Count > 0)
                             {
                                 @foreach (var item in Model)
                                 {
@@ -43,7 +56,7 @@
                                         <td>@item.Name</td>
                                         <td>
                                             <div class="control-section">
-                                                @if (item.Status)
+                                                @if (item.AttendanceStatus)
                                                 {
                                                     <input type="checkbox" class="form-check-input" checked>
                                                 }
@@ -52,27 +65,19 @@
                                                     <input type="checkbox" class="form-check-input">
                                                 }
                                             </div>
-
                                         </td>
-
                                     </tr>
                                 }
                             }
                         </tbody>
                     </table>
 
-
                     <div class="form-group">
                         <br />
                         <input type="button" value="Save" class="btn btn-primary" id="TeacherAttendenceSaveButton" />
                     </div>
-
                 </form>
-
             </div>
-
         </div>
-
-
     </div>
 </div>

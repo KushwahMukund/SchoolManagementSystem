@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <AppOutDir Condition="'$(AppOutDir)' == ''">..\SchoolManagementSystem2\bin\Debug\net9.0\</AppOutDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="xunit.core">
+      <HintPath>C:\Users\HP\.nuget\packages\xunit.extensibility.core\2.5.3\lib\netstandard1.1\xunit.core.dll</HintPath>
+    </Reference>
+    <Reference Include="xunit.assert">
+      <HintPath>C:\Users\HP\.nuget\packages\xunit.assert\2.5.3\lib\netstandard1.1\xunit.assert.dll</HintPath>
+    </Reference>
+    <Reference Include="xunit.execution.dotnet">
+      <HintPath>C:\Users\HP\.nuget\packages\xunit.extensibility.execution\2.5.3\lib\netstandard1.1\xunit.execution.dotnet.dll</HintPath>
+    </Reference>
+    <Reference Include="xunit.abstractions">
+      <HintPath>C:\Users\HP\.nuget\packages\xunit.abstractions\2.0.3\lib\netstandard2.0\xunit.abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Moq">
+      <HintPath>C:\Users\HP\.nuget\packages\moq\4.20.72\lib\net6.0\Moq.dll</HintPath>
+    </Reference>
+    <Reference Include="Castle.Core">
+      <HintPath>C:\Users\HP\.nuget\packages\castle.core\5.1.1\lib\net6.0\Castle.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="SchoolManagementSystem2">
+      <HintPath>$(AppOutDir)SchoolManagementSystem2.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Data.SqlClient">
+      <HintPath>$(AppOutDir)System.Data.SqlClient.dll</HintPath>
+    </Reference>
+    <Reference Include="Dapper">
+      <HintPath>$(AppOutDir)Dapper.dll</HintPath>
+    </Reference>
+    <Reference Include="AutoMapper">
+      <HintPath>$(AppOutDir)AutoMapper.dll</HintPath>
+    </Reference>
+    <Reference Include="SchoolManagementSystem2.API">
+      <HintPath>..\SchoolManagementSystem2.API\bin\Debug\net9.0\SchoolManagementSystem2.API.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>

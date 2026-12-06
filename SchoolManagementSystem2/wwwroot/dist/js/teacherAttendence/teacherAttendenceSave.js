@@ -1,26 +1,25 @@
 $(document).ready(function () {
     $("#TeacherAttendenceSaveButton").click(function () {
+        var teacherRecordArray = [];
 
-        
+        $('#teacherAttendence > tbody > tr').not('.no-results-row').each(function () {
+            var $cells = $(this).find('td');
+            if ($cells.length < 3) return;
 
-        var totalTeacher = $('#teacherAttendence>tbody>tr').length;
-        var teacherRecordArray = new Array();
-        
+            var teacherId = $cells.eq(0).text().trim();
+            var status = $cells.eq(2).find('input').prop('checked');
+            if (teacherId) {
+                teacherRecordArray.push({ TeacherId: teacherId, Status: status });
+            }
+        });
 
-        for (var i = 0; i < totalTeacher; i++) {
-            var teacherId = $("#teacherAttendence").find("tbody").find("tr:eq(" + i + ")").find("td:eq(" + 0 + ")").html();
-            var status = $("#teacherAttendence").find("tbody").find("tr:eq(" + i + ")").find("td:eq(" + 2 + ")").find("input").prop("checked");
-            teacherRecordArray.push({ TeacherId: teacherId, Status: status });
-
-        }
-        if (teacherRecordArray.length == 0) {
+        if (teacherRecordArray.length === 0) {
             $("#MessagePartial").html('<div class="alert alert-danger" role="alert">No teacher records found to save attendance.</div>');
         }
         else {
             $.ajax({
                 url: '/TeacherAttendence/Insert',
                 data: {
-                    
                     teachers: JSON.stringify(teacherRecordArray)
                 },
                 type: "POST",
@@ -33,4 +32,4 @@ $(document).ready(function () {
             });
         }
     });
-})
+});

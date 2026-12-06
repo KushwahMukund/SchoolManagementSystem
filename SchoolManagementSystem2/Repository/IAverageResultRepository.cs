@@ -2,9 +2,9 @@
 
 namespace SchoolManagementSystem2.Repository
 {
-    public interface IAverageResultRepository
+    public interface IAverageResultRepository : IGenericRepository<AverageResult>
     {
         AverageResult GetAverageResult();
-       
+        Task<AverageResult> GetAverageResultAsync();
     }
 }

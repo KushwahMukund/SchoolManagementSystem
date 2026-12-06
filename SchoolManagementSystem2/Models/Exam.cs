@@ -26,9 +26,13 @@ namespace SchoolManagementSystem2.Models
         [Range(1, int.MaxValue, ErrorMessage = "Please select Exam Type")]
         public int Type { get; set; }
 
-        public string ExamTypeDescription { get 
+        public string ExamTypeDescription
+        {
+            get
             {
-                return Convert.ToString(Enum.Parse(typeof(ExamTypeEnum), Convert.ToString(Type)));
+                return Enum.IsDefined(typeof(ExamTypeEnum), Type)
+                    ? ((ExamTypeEnum)Type).ToString()
+                    : Type.ToString();
             }
         }
         public bool IsDelete { get; set; }

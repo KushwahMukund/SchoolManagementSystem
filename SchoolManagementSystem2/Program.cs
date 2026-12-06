@@ -1,53 +1,97 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Mvc;
 using SchoolManagementSystem2.DataContext;
 using SchoolManagementSystem2.Hubs;
+using SchoolManagementSystem2.Mappings;
+using SchoolManagementSystem2.Middleware;
 using SchoolManagementSystem2.Repository;
-using SchoolManagementSystem2.SubjectRepository;
+using SchoolManagementSystem2.Services.Email;
+using SchoolManagementSystem2.Services.Export;
+using SchoolManagementSystem2.Services.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Core Data Access
 builder.Services.AddSingleton<DbContext>();
 
+// Application Services
+builder.Services.AddAutoMapper(typeof(MappingProfile).Assembly);
+builder.Services.AddSingleton<IPasswordHasherService, PasswordHasherService>();
+builder.Services.AddSingleton<IExcelExportService, ClosedXmlExcelExportService>();
+builder.Services.AddScoped<IEmailService, SmtpEmailService>();
+
+// Http Context
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddTransient<ISubjectRepository, SubjectRepository>();
-builder.Services.AddTransient<ITeacherRepository, TeacherRepository>();
-builder.Services.AddTransient<ILoginRepository, LoginRepository>();
-builder.Services.AddTransient<IStudentRepository, StudentRepository>();
-builder.Services.AddTransient<IExamRepository, ExamRepository>();
-builder.Services.AddTransient<IClassRoomRepository, ClassRoomRepository>();
-builder.Services.AddTransient<IClassRoomStudentRepository, ClassRoomStudentRepository>();
-builder.Services.AddTransient<IAttendenceRepository, AttendenceRepository>();
-builder.Services.AddTransient<ITimeTableRepository, TimeTableRepository>();
-builder.Services.AddTransient<IIssueRepository, IssueRepository>();
-builder.Services.AddTransient<IResultRepository, ResultRepository>();
-builder.Services.AddTransient<IAverageResultRepository, AverageResultRepository>();
-builder.Services.AddTransient<ITeacherAttendenceRepository, TeacherAttendenceRespository>();
-builder.Services.AddTransient<IRoleManagementRepository, RoleManagementRepository>();
-builder.Services.AddTransient<IBroadCastRepository,BroadCastRepository>();
-builder.Services.AddTransient<IDirectChatRepository, DirectChatRepository>();
-builder.Services.AddTransient<IHttpContextAccessor, HttpContextAccessor>();
-builder.Services.AddSession(options =>
+
+// Repositories
+builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+builder.Services.AddScoped<ISubjectRepository, SubjectRepository>();
+builder.Services.AddScoped<ITeacherRepository, TeacherRepository>();
+builder.Services.AddScoped<ILoginRepository, LoginRepository>();
+builder.Services.AddScoped<IStudentRepository, StudentRepository>();
+builder.Services.AddScoped<IExamRepository, ExamRepository>();
+builder.Services.AddScoped<IClassRoomRepository, ClassRoomRepository>();
+builder.Services.AddScoped<IClassRoomStudentRepository, ClassRoomStudentRepository>();
+builder.Services.AddScoped<IAttendenceRepository, AttendenceRepository>();
+builder.Services.AddScoped<ITimeTableRepository, TimeTableRepository>();
+builder.Services.AddScoped<IIssueRepository, IssueRepository>();
+builder.Services.AddScoped<IResultRepository, ResultRepository>();
+builder.Services.AddScoped<IAverageResultRepository, AverageResultRepository>();
+builder.Services.AddScoped<ITeacherAttendenceRepository, TeacherAttendenceRespository>();
+builder.Services.AddScoped<IRoleManagementRepository, RoleManagementRepository>();
+builder.Services.AddScoped<IBroadCastRepository, BroadCastRepository>();
+builder.Services.AddScoped<IDirectChatRepository, DirectChatRepository>();
+builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
+
+// Authentication & Cookies
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Login/Index";
+        options.LogoutPath = "/Login/Logout";
+        options.AccessDeniedPath = "/Home/AccessDenied";
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    });
+
+// Authorization Policies
+builder.Services.AddAuthorization(options =>
 {
-    // Set a short timeout for easy testing.
-    options.IdleTimeout = TimeSpan.FromMinutes(120);
-    //options.Cookie.HttpOnly = true;
-    // Make the session cookie essential
-    //options.Cookie.IsEssential = true;
+    options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
+    options.AddPolicy("TeacherOnly", policy => policy.RequireRole("Teacher"));
+    options.AddPolicy("Staff", policy => policy.RequireRole("Admin", "Teacher"));
 });
 
-builder.Services.AddControllersWithViews().AddRazorRuntimeCompilation();
+// Session
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(120);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+});
+
+// MVC Controllers and Views with Antiforgery Validation
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+}).AddRazorRuntimeCompilation();
 
 builder.Services.AddSignalR();
 
-builder.Services.AddControllers();
-
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Custom Security Headers & Error Handling
+app.UseMiddleware<SecurityHeadersMiddleware>();
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
@@ -56,12 +100,13 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-app.UseAuthorization();
+// Session MUST be placed after UseRouting and before UseAuthentication / UseAuthorization
 app.UseSession();
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Login}/{action=Index}/{id?}");
-
-//app.MapHub<ChatHub>("/Home/Index");
 
 app.Run();

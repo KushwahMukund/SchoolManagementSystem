@@ -1,533 +1,558 @@
-﻿@inject IHttpContextAccessor Accessor
+﻿@using System.Text.Json
 @model ResultDetails
+@{
+    var dashboard = Model?.Dashboard ?? new AdminDashboardViewModel();
+    var summary = dashboard.Summary ?? new DashboardSummaryCards();
+    var attendance = dashboard.Attendance ?? new AttendanceOverview();
+    var classResults = dashboard.ClassResults ?? new List<ClassResultSummary>();
+    var recentActivities = dashboard.RecentActivities ?? new List<DashboardActivityItem>();
+    var upcomingEvents = dashboard.UpcomingEvents ?? new List<DashboardEventItem>();
 
-<div class="content-wrapper  pt-4 px-4">
-    <!-- Content Header (Page header) -->
-    <div class="content-header">
+    int selectedExamType = Model?.SelectedExamType ?? (int)ExamTypeEnum.Quarterly;
+    string selectedExamLabel = selectedExamType switch
+    {
+        0 => "All Examinations",
+        (int)ExamTypeEnum.HalfYearl => "Half Yearly Examination",
+        _ => $"{((ExamTypeEnum)selectedExamType)} Examination"
+    };
+
+    int resultCount = Model?.Result?.Count ?? 0;
+    var chartLabelsJson = JsonSerializer.Serialize(classResults.Select(c => c.ClassName).ToList());
+    var chartValuesJson = JsonSerializer.Serialize(classResults.Select(c => c.AveragePercentage).ToList());
+}
+
+<style>
+    .sms-dashboard {
+        background-color: #f8fafc;
+        min-height: calc(100vh - 57px);
+    }
+
+    .sms-summary-card {
+        border-radius: 12px;
+        padding: 1.25rem 1.35rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 138px;
+        text-decoration: none !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .sms-summary-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+    }
+
+    .sms-summary-card--students {
+        background-color: #0097B2;
+        color: #ffffff;
+    }
+
+    .sms-summary-card--admissions {
+        background-color: #199A4E;
+        color: #ffffff;
+    }
+
+    .sms-summary-card--present {
+        background-color: #FFC107;
+        color: #1f2937;
+    }
+
+    .sms-summary-card--absent {
+        background-color: #DC3545;
+        color: #ffffff;
+    }
+
+    .sms-summary-value {
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1.15;
+        margin-bottom: 0.3rem;
+    }
+
+    .sms-summary-label {
+        font-size: 0.98rem;
+        font-weight: 500;
+        opacity: 0.95;
+        margin-bottom: 0.75rem;
+    }
+
+    .sms-summary-icon {
+        font-size: 1.25rem;
+        opacity: 0.92;
+    }
+
+    .sms-panel-card {
+        background-color: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .sms-panel-title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #111827;
+        margin: 0;
+    }
+
+    .sms-panel-subtitle {
+        font-size: 0.875rem;
+        color: #6b7280;
+    }
+
+    .sms-attendance-percent {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #16a34a;
+        line-height: 1.1;
+    }
+
+    .sms-attendance-track {
+        width: 100%;
+        height: 14px;
+        background-color: #f1f5f9;
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+    .sms-attendance-fill {
+        height: 100%;
+        background-color: #16a34a;
+        border-radius: 999px;
+        transition: width 0.4s ease;
+    }
+
+    .sms-attendance-stat-value {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .sms-attendance-stat-label {
+        font-size: 0.875rem;
+        color: #6b7280;
+    }
+
+    .sms-year-pill {
+        background-color: #dbeafe;
+        color: #2563eb;
+        font-size: 0.82rem;
+        font-weight: 600;
+        padding: 0.3rem 0.75rem;
+        border-radius: 999px;
+        display: inline-block;
+    }
+
+    .sms-feed-item {
+        display: flex;
+        align-items: flex-start;
+        padding: 0.9rem 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .sms-feed-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .sms-feed-icon {
+        width: 30px;
+        padding-top: 2px;
+        font-size: 1.05rem;
+        flex-shrink: 0;
+    }
+
+    .sms-feed-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #111827;
+        line-height: 1.3;
+    }
+
+    .sms-feed-subtitle {
+        font-size: 0.875rem;
+        color: #6b7280;
+        margin-top: 2px;
+    }
+</style>
+
+<div class="content-wrapper sms-dashboard pt-4 px-3 px-md-4 pb-4">
+    <div class="content-header px-0 pt-0 pb-3">
         <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">Dashboard</h1>
-                </div><!-- /.col -->
-                <!-- /.col -->
-            </div><!-- /.row -->
-        </div><!-- /.container-fluid -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center">
+                <h1 class="m-0 font-weight-bold text-dark" style="font-size: 1.65rem;">Dashboard</h1>
+            </div>
+        </div>
     </div>
-    <!-- /.content-header -->
-    <!-- Main content -->
-    <section class="content">
+
+    <section class="content px-0">
         <div class="container-fluid">
-            <!-- Small boxes (Stat box) -->
+            <!-- Row 1 - Summary Cards -->
             <div class="row">
-                <div class="col-lg-3 col-6">
-                    <!-- small box -->
-                    <div class="small-box bg-info">
-                        <div class="inner">
-                            <h3 class="mb-0">@(Accessor.HttpContext.Session.GetInt32("TotalStudent"))</h3>
-                            <p class="mb-2">Total Students</p>
+                <div class="col-xl-3 col-md-6 col-12 mb-3">
+                    <a href="/Student/Index" class="sms-summary-card sms-summary-card--students">
+                        <div>
+                            <div class="sms-summary-value">@summary.TotalStudents</div>
+                            <div class="sms-summary-label">Total Students</div>
                         </div>
-                        <div class="icon">
-                            <i class="ion ion-person-add"></i>
+                        <div class="sms-summary-icon">
+                            <i class="fas fa-user-friends"></i>
                         </div>
-                    </div>
+                    </a>
                 </div>
-                <!-- ./col -->
-                <div class="col-lg-3 col-6">
-                    <!-- small box -->
-                    <div class="small-box bg-success">
-                        <div class="inner">
-                            <h3 class="mb-0">@(Accessor.HttpContext.Session.GetInt32("TotalNewStudent"))</h3>
-                            <p class="mb-2">New Students</p>
+                <div class="col-xl-3 col-md-6 col-12 mb-3">
+                    <a href="/Student/Index" class="sms-summary-card sms-summary-card--admissions">
+                        <div>
+                            <div class="sms-summary-value">@summary.NewAdmissions</div>
+                            <div class="sms-summary-label">New Admissions</div>
                         </div>
-                        <div class="icon">
-                            <i class="ion ion-person-add"></i>
+                        <div class="sms-summary-icon">
+                            <i class="fas fa-user-plus"></i>
                         </div>
-                    </div>
+                    </a>
                 </div>
-                <!-- ./col -->
-                <div class="col-lg-3 col-6">
-                    <!-- small box -->
-                    <div class="small-box bg-warning">
-                        <div class="inner">
-                            <h3 class="mb-0">@Accessor.HttpContext.Session.GetInt32("PresentTeacher")</h3>
-                            <p class="mb-2">Present Teachers</p>
+                <div class="col-xl-3 col-md-6 col-12 mb-3">
+                    <a href="/TeacherAttendence/Index" class="sms-summary-card sms-summary-card--present">
+                        <div>
+                            <div class="sms-summary-value">@summary.PresentTeachers</div>
+                            <div class="sms-summary-label">Present Teachers</div>
                         </div>
-                        <div class="icon">
-                            <i class="ion ion-person-add"></i>
+                        <div class="sms-summary-icon">
+                            <i class="fas fa-user-check"></i>
                         </div>
-                    </div>
+                    </a>
                 </div>
-                <!-- ./col -->
-                <div class="col-lg-3 col-6">
-                    <!-- small box -->
-                    <div class="small-box bg-danger">
-                        <div class="inner">
-                            <h3 class="mb-0">@Accessor.HttpContext.Session.GetInt32("AbsentTeacher")</h3>
-                            <p class="mb-2">Absent Teachers</p>
+                <div class="col-xl-3 col-md-6 col-12 mb-3">
+                    <a href="/TeacherAttendence/Index" class="sms-summary-card sms-summary-card--absent">
+                        <div>
+                            <div class="sms-summary-value">@(summary.AbsentTeachers < 10 && summary.AbsentTeachers >= 0 ? summary.AbsentTeachers.ToString("D2") : summary.AbsentTeachers.ToString())</div>
+                            <div class="sms-summary-label">Absent Teachers</div>
                         </div>
-                        <div class="icon">
-                            <i class="ion ion-person-add"></i>
+                        <div class="sms-summary-icon">
+                            <i class="fas fa-user-times"></i>
                         </div>
-                    </div>
+                    </a>
                 </div>
-                <!-- ./col -->
             </div>
-            <!-- /.row -->
 
-            <div class="row">
-                <div class="col-lg-12 col-6">
-                    <div class="small-box">
-                        <div class="inner">
-                            <div class="table-responsive">
-                                <table class="table text-start align-middle table-bordered table-hover mb-0">
-                                    <thead>
-                                        <tr class="text-Black">
+            <!-- Row 2 - Attendance Overview -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="sms-panel-card p-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+                            <h2 class="sms-panel-title">Today's Student Attendance</h2>
+                            @if (!attendance.HasTodayAttendance)
+                            {
+                                <a href="/Attendence/Create" class="text-primary small font-weight-semibold">
+                                    No attendance marked today &middot; Mark Attendance &rarr;
+                                </a>
+                            }
+                        </div>
 
-                                            <th scope="col">Year</th>
-                                            <th scope="col">Standard</th>
-                                            <th scope="col">Position</th>
-                                            <th scope="col">Student</th>
-                                            <th scope="col">Exam Type</th>
-                                            <th scope="col">Percentage</th>
-                                            <th scope="col">Action</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach (var item in Model.Result)
-                                        {
-                                            <tr>
-                                                <td>
-                                                    2022
-                                                </td>
-                                                <td>
-                                                    @Html.DisplayFor(modelItem => item.Section)
-                                                </td>
-                                                <td>
-                                                    1st
-                                                </td>
-                                                <td>
-                                                    @Html.DisplayFor(modelItem => item.StudentName)
-                                                </td>
+                        <div class="sms-attendance-percent mb-2">@attendance.AttendancePercentage%</div>
 
-                                                <td>
-                                                    @Html.DisplayFor(modelItem => item.ExamTypeDescription)
-                                                </td>
+                        <div class="sms-attendance-track mb-4" role="progressbar" aria-valuenow="@attendance.AttendancePercentage" aria-valuemin="0" aria-valuemax="100">
+                            <div class="sms-attendance-fill" style="width: @(attendance.AttendancePercentage)%;"></div>
+                        </div>
 
-                                                <td>
-                                                    @Html.DisplayFor(modelItem => item.Percentage)
-                                                </td>
-                                                <td>
-
-                                                    <a class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#exampleModal" id="TopperResult" onclick="GetTopperResult(@item.StudentId)">Detail</a>
-                                                </td>
-                                            </tr>
-                                        }
-                                    </tbody>
-                                </table>
+                        <div class="row">
+                            <div class="col-4">
+                                <div class="sms-attendance-stat-value">@attendance.PresentCount.ToString("N0")</div>
+                                <div class="sms-attendance-stat-label">Present</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="sms-attendance-stat-value">@attendance.AbsentCount.ToString("N0")</div>
+                                <div class="sms-attendance-stat-label">Absent</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="sms-attendance-stat-value">@attendance.OnLeaveCount.ToString("N0")</div>
+                                <div class="sms-attendance-stat-label">On Leave</div>
                             </div>
                         </div>
-
                     </div>
                 </div>
             </div>
-            <!-- Main row -->
-            <div class="row">
-                <!-- Left col -->
-                <section class="col-lg-7 connectedSortable">
-                    <!-- Custom tabs (Charts with tabs)-->
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">
-                                <i class="fas fa-chart-pie mr-1"></i>
-                                Sales
-                            </h3>
-                            <div class="card-tools">
-                                <ul class="nav nav-pills ml-auto">
-                                    <li class="nav-item">
-                                        <a class="nav-link active" href="#revenue-chart" data-toggle="tab">Area</a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link" href="#sales-chart" data-toggle="tab">Donut</a>
-                                    </li>
-                                </ul>
+
+            <!-- Row 3 - Academic Performance -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="sms-panel-card p-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start mb-3">
+                            <div>
+                                <h2 class="sms-panel-title">Overall Student Results</h2>
+                                <div class="sms-panel-subtitle mt-1">@selectedExamLabel</div>
                             </div>
-                        </div><!-- /.card-header -->
-                        <div class="card-body">
-                            <div class="tab-content p-0">
-                                <!-- Morris chart - Sales -->
-                                <div class="chart tab-pane active" id="revenue-chart"
-                                     style="position: relative; height: 300px;">
-                                    <canvas id="revenue-chart-canvas" height="300" style="height: 300px;"></canvas>
-                                </div>
-                                <div class="chart tab-pane" id="sales-chart" style="position: relative; height: 300px;">
-                                    <canvas id="sales-chart-canvas" height="300" style="height: 300px;"></canvas>
-                                </div>
-                            </div>
-                        </div><!-- /.card-body -->
-                    </div>
-                    <!-- /.card -->
-                    <!-- DIRECT CHAT -->
-                    <div class="card direct-chat direct-chat-primary direct-chat-contacts-open">
-                        <div class="card-header">
-                            <h3 class="card-title">Direct Chat</h3>
-
-                            <div class="card-tools">
-                              @*<span title="3 New Messages" class="badge badge-primary">3</span>*@                                
-                                <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                                    <i class="fas fa-minus"></i>
-                                </button>
-                                <button type="button" class="btn btn-tool" title="Contacts" data-widget="chat-pane-toggle">
-                                    <i class="fas fa-comments"></i>
-                                </button>
-                                <button type="button" class="btn btn-tool" data-card-widget="remove">
-                                    <i class="fas fa-times"></i>
-                                </button>
-                            </div>
-                        </div>
-                        <!-- /.card-header -->
-                        <div class="card-body" id="divChatPaneToggle">
-                            <!-- Conversations are loaded here -->
-                            <div class="direct-chat-messages" id="GetCharPersonalChat">
-                                <!-- Message. Default to the left -->
-                                
-
-                                <!-- /.direct-chat-msg -->
-
-                                </div>
-                                <!--/.direct-chat-messages-->
-                                <!-- Contacts are loaded here -->
-                                <div class="direct-chat-contacts">
-                                <ul class="contacts-list" id="PersonalChat">
-                                        @foreach (var item in Model.Teachers)
-                                        {
-                                        
-                                            <li id="@item.TeacherId" >
-
-                                            <a href="#" >
-                                                
-                                                    @if (item.Image == "")
-                                                    {
-                                                    
-                                                        <img class="contacts-list-img" src="/dist/img/Avtar.jpg" alt="User Avatar">
-
-                                                    }
-                                                    else
-                                                    {
-                                                        <img class="contacts-list-img" src="/dist/img/@(item.Image)" alt="User Avatar">
-
-                                                    }
-
-                                                    <div class="contacts-list-info">
-                                                        <span class="contacts-list-name">
-                                                            @item.Name
-                                                        <small class="contacts-list-date float-right">@item.DateOfJoining.ToString("dd-MM-yyyy")</small>
-                                                        </span>
-                                                        <span class="contacts-list-msg">How have you been? I was...</span>
-                                                    </div>
-                                                    <!-- /.contacts-list-info -->
-                                                </a>
-                                            </li>
-                                        }
-                                        
-                                    </ul>
-                                    <!-- /.contacts-list -->
-                                </div>
-                                <!-- /.direct-chat-pane -->
-                            </div>
-                            <!-- /.card-body -->
-                            <div class="card-footer">
-                                <form action="#" method="post">
-                                    <div class="input-group">
-
-                                    <input type="text" name="message" placeholder="Type Message ..." class="form-control" id="messageInput">
-                                        <span class="input-group-append" id="ReceiveMessageList">
-                                        <input type="button" value="Send" class="btn btn-primary" id="SendMessage" />
-                                        </span>
-                                    </div>
+                            <div class="d-flex flex-wrap align-items-center mt-2 mt-sm-0">
+                                <form method="get" asp-controller="Home" asp-action="Index" class="mr-2">
+                                    <select name="examType" id="dashboardExamTypeFilter" class="form-control form-control-sm" onchange="this.form.submit()" aria-label="Filter results by exam type">
+                                        <option value="@((int)ExamTypeEnum.Quarterly)" selected="@(selectedExamType == (int)ExamTypeEnum.Quarterly ? "selected" : null)">Quarterly</option>
+                                        <option value="@((int)ExamTypeEnum.Final)" selected="@(selectedExamType == (int)ExamTypeEnum.Final ? "selected" : null)">Final</option>
+                                        <option value="@((int)ExamTypeEnum.HalfYearl)" selected="@(selectedExamType == (int)ExamTypeEnum.HalfYearl ? "selected" : null)">Half Yearly</option>
+                                        <option value="@((int)ExamTypeEnum.Monthly)" selected="@(selectedExamType == (int)ExamTypeEnum.Monthly ? "selected" : null)">Monthly</option>
+                                        <option value="@((int)ExamTypeEnum.Weekly)" selected="@(selectedExamType == (int)ExamTypeEnum.Weekly ? "selected" : null)">Weekly</option>
+                                        <option value="0" selected="@(selectedExamType == 0 ? "selected" : null)">All Exams</option>
+                                    </select>
                                 </form>
-                            </div>
-                            <!-- /.card-footer-->
-                        </div>
-                        <!--/.direct-chat -->
-                        <!-- TO DO List -->
-                        <div class="card">
-                            <div class="card-header">
-                                <h3 class="card-title">
-                                    <i class="ion ion-clipboard mr-1"></i>
-                                    To Do List
-                                </h3>
-
-                                <div class="card-tools">
-                                    <ul class="pagination pagination-sm">
-                                        <li class="page-item"><a href="#" class="page-link">&laquo;</a></li>
-                                        <li class="page-item"><a href="#" class="page-link">1</a></li>
-                                        <li class="page-item"><a href="#" class="page-link">2</a></li>
-                                        <li class="page-item"><a href="#" class="page-link">3</a></li>
-                                        <li class="page-item"><a href="#" class="page-link">&raquo;</a></li>
-                                    </ul>
-                                </div>
-                            </div>
-                            <!-- /.card-header -->
-                            <div class="card-body">
-                                <ul class="todo-list" data-widget="todo-list">
-                                    <li>
-                                        <!-- drag handle -->
-                                        <span class="handle">
-                                            <i class="fas fa-ellipsis-v"></i>
-                                            <i class="fas fa-ellipsis-v"></i>
-                                        </span>
-                                        <!-- checkbox -->
-                                        <div class="icheck-primary d-inline ml-2">
-                                            <input type="checkbox" value="" name="todo1" id="todoCheck1">
-                                            <label for="todoCheck1"></label>
-                                        </div>
-                                        <!-- todo text -->
-                                        <span class="text">Design a nice theme</span>
-                                        <!-- Emphasis label -->
-                                        <small class="badge badge-danger"><i class="far fa-clock"></i> 2 mins</small>
-                                        <!-- General tools such as edit or delete-->
-                                        <div class="tools">
-                                            <i class="fas fa-edit"></i>
-                                            <i class="fas fa-trash-o"></i>
-                                        </div>
-                                    </li>
-                                    <li>
-                                        <span class="handle">
-                                            <i class="fas fa-ellipsis-v"></i>
-                                            <i class="fas fa-ellipsis-v"></i>
-                                        </span>
-                                        <div class="icheck-primary d-inline ml-2">
-                                            <input type="checkbox" value="" name="todo2" id="todoCheck2" checked>
-                                            <label for="todoCheck2"></label>
-                                        </div>
-                                        <span class="text">Make the theme responsive</span>
-                                        <small class="badge badge-info"><i class="far fa-clock"></i> 4 hours</small>
-                                        <div class="tools">
-                                            <i class="fas fa-edit"></i>
-                                            <i class="fas fa-trash-o"></i>
-                                        </div>
-                                    </li>
-                                    <li>
-                                        <span class="handle">
-                                            <i class="fas fa-ellipsis-v"></i>
-                                            <i class="fas fa-ellipsis-v"></i>
-                                        </span>
-                                        <div class="icheck-primary d-inline ml-2">
-                                            <input type="checkbox" value="" name="todo3" id="todoCheck3">
-                                            <label for="todoCheck3"></label>
-                                        </div>
-                                        <span class="text">Let theme shine like a star</span>
-                                        <small class="badge badge-warning"><i class="far fa-clock"></i> 1 day</small>
-                                        <div class="tools">
-                                            <i class="fas fa-edit"></i>
-                                            <i class="fas fa-trash-o"></i>
-                                        </div>
-                                    </li>
-                                    <li>
-                                        <span class="handle">
-                                            <i class="fas fa-ellipsis-v"></i>
-                                            <i class="fas fa-ellipsis-v"></i>
-                                        </span>
-                                        <div class="icheck-primary d-inline ml-2">
-                                            <input type="checkbox" value="" name="todo4" id="todoCheck4">
-                                            <label for="todoCheck4"></label>
-                                        </div>
-                                        <span class="text">Let theme shine like a star</span>
-                                        <small class="badge badge-success"><i class="far fa-clock"></i> 3 days</small>
-                                        <div class="tools">
-                                            <i class="fas fa-edit"></i>
-                                            <i class="fas fa-trash-o"></i>
-                                        </div>
-                                    </li>
-                                    <li>
-                                        <span class="handle">
-                                            <i class="fas fa-ellipsis-v"></i>
-                                            <i class="fas fa-ellipsis-v"></i>
-                                        </span>
-                                        <div class="icheck-primary d-inline ml-2">
-                                            <input type="checkbox" value="" name="todo5" id="todoCheck5">
-                                            <label for="todoCheck5"></label>
-                                        </div>
-                                        <span class="text">Check your messages and notifications</span>
-                                        <small class="badge badge-primary"><i class="far fa-clock"></i> 1 week</small>
-                                        <div class="tools">
-                                            <i class="fas fa-edit"></i>
-                                            <i class="fas fa-trash-o"></i>
-                                        </div>
-                                    </li>
-                                    <li>
-                                        <span class="handle">
-                                            <i class="fas fa-ellipsis-v"></i>
-                                            <i class="fas fa-ellipsis-v"></i>
-                                        </span>
-                                        <div class="icheck-primary d-inline ml-2">
-                                            <input type="checkbox" value="" name="todo6" id="todoCheck6">
-                                            <label for="todoCheck6"></label>
-                                        </div>
-                                        <span class="text">Let theme shine like a star</span>
-                                        <small class="badge badge-secondary"><i class="far fa-clock"></i> 1 month</small>
-                                        <div class="tools">
-                                            <i class="fas fa-edit"></i>
-                                            <i class="fas fa-trash-o"></i>
-                                        </div>
-                                    </li>
-                                </ul>
-                            </div>
-                            <!-- /.card-body -->
-                            <div class="card-footer clearfix">
-                                <button type="button" class="btn btn-primary float-right"><i class="fas fa-plus"></i> Add item</button>
-                            </div>
-                        </div>
-                        <!-- /.card -->
-                </section>
-                <!-- /.Left col -->
-                <!-- right col (We are only adding the ID to make the widgets sortable)-->
-                <section class="col-lg-5 connectedSortable">
-
-                    <!-- Map card -->
-                    <div class="card bg-gradient-primary">
-                        <div class="card-header border-0">
-                            <h3 class="card-title">
-                                <i class="fas fa-map-marker-alt mr-1"></i>
-                                Visitors
-                            </h3>
-                            <!-- card tools -->
-                            <div class="card-tools">
-                                <button type="button" class="btn btn-primary btn-sm daterange" title="Date range">
-                                    <i class="far fa-calendar-alt"></i>
-                                </button>
-                                <button type="button" class="btn btn-primary btn-sm" data-card-widget="collapse" title="Collapse">
-                                    <i class="fas fa-minus"></i>
-                                </button>
-                            </div>
-                            <!-- /.card-tools -->
-                        </div>
-                        <div class="card-body">
-                            <div id="world-map" style="height: 250px; width: 100%;"></div>
-                        </div>
-                        <!-- /.card-body-->
-                        <div class="card-footer bg-transparent">
-                            <div class="row">
-                                <div class="col-4 text-center">
-                                    <div id="sparkline-1"></div>
-                                    <div class="text-white">Visitors</div>
-                                </div>
-                                <!-- ./col -->
-                                <div class="col-4 text-center">
-                                    <div id="sparkline-2"></div>
-                                    <div class="text-white">Online</div>
-                                </div>
-                                <!-- ./col -->
-                                <div class="col-4 text-center">
-                                    <div id="sparkline-3"></div>
-                                    <div class="text-white">Sales</div>
-                                </div>
-                                <!-- ./col -->
-                            </div>
-                            <!-- /.row -->
-                        </div>
-                    </div>
-                    <!-- /.card -->
-                    <!-- solid sales graph -->
-                    <div class="card bg-gradient-info">
-                        <div class="card-header border-0">
-                            <h3 class="card-title">
-                                <i class="fas fa-th mr-1"></i>
-                                Sales Graph
-                            </h3>
-
-                            <div class="card-tools">
-                                <button type="button" class="btn bg-info btn-sm" data-card-widget="collapse">
-                                    <i class="fas fa-minus"></i>
-                                </button>
-                                <button type="button" class="btn bg-info btn-sm" data-card-widget="remove">
-                                    <i class="fas fa-times"></i>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="card-body">
-                            <canvas class="chart" id="line-chart" style="min-height: 250px; height: 250px; max-height: 250px; max-width: 100%;"></canvas>
-                        </div>
-                        <!-- /.card-body -->
-                        <div class="card-footer bg-transparent">
-                            <div class="row">
-                                <div class="col-4 text-center">
-                                    <input type="text" class="knob" data-readonly="true" value="20" data-width="60" data-height="60"
-                                           data-fgColor="#39CCCC">
-
-                                    <div class="text-white">Mail-Orders</div>
-                                </div>
-                                <!-- ./col -->
-                                <div class="col-4 text-center">
-                                    <input type="text" class="knob" data-readonly="true" value="50" data-width="60" data-height="60"
-                                           data-fgColor="#39CCCC">
-
-                                    <div class="text-white">Online</div>
-                                </div>
-                                <!-- ./col -->
-                                <div class="col-4 text-center">
-                                    <input type="text" class="knob" data-readonly="true" value="30" data-width="60" data-height="60"
-                                           data-fgColor="#39CCCC">
-
-                                    <div class="text-white">In-Store</div>
-                                </div>
-                                <!-- ./col -->
-                            </div>
-                            <!-- /.row -->
-                        </div>
-                        <!-- /.card-footer -->
-                    </div>
-                    <!-- /.card -->
-                    <!-- Calendar -->
-                    <div class="card bg-gradient-success">
-                        <div class="card-header border-0">
-
-                            <h3 class="card-title">
-                                <i class="far fa-calendar-alt"></i>
-                                Calendar
-                            </h3>
-                            <!-- tools card -->
-                            <div class="card-tools">
-                                <!-- button with a dropdown -->
-                                <div class="btn-group">
-                                    <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-toggle="dropdown" data-offset="-52">
-                                        <i class="fas fa-bars"></i>
+                                <span class="sms-year-pill mr-2">@dashboard.AcademicYearLabel</span>
+                                @if (resultCount > 0)
+                                {
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-toggle="collapse" data-target="#detailedResultsCollapse" aria-expanded="false" aria-controls="detailedResultsCollapse">
+                                        <i class="fas fa-list mr-1"></i> Details (@resultCount)
                                     </button>
-                                    <div class="dropdown-menu" role="menu">
-                                        <a href="#" class="dropdown-item">Add new event</a>
-                                        <a href="#" class="dropdown-item">Clear events</a>
-                                        <div class="dropdown-divider"></div>
-                                        <a href="#" class="dropdown-item">View calendar</a>
+                                }
+                            </div>
+                        </div>
+
+                        @if (classResults.Count > 0)
+                        {
+                            <div style="position: relative; height: 300px;">
+                                <canvas id="overallResultsBarChart"></canvas>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-center text-muted py-5">
+                                <i class="fas fa-chart-bar fa-2x mb-2 text-secondary"></i>
+                                <div>No student results recorded for @selectedExamLabel.</div>
+                            </div>
+                        }
+
+                        @if (resultCount > 0)
+                        {
+                            <div class="collapse mt-4" id="detailedResultsCollapse">
+                                <div class="table-responsive" style="max-height: 360px; overflow-y: auto;">
+                                    <table class="table text-start align-middle table-bordered table-hover mb-0">
+                                        <thead class="thead-light">
+                                            <tr>
+                                                <th scope="col">Position</th>
+                                                <th scope="col">Year</th>
+                                                <th scope="col">Standard</th>
+                                                <th scope="col">Student</th>
+                                                <th scope="col">Exam Type</th>
+                                                <th scope="col">Total Marks</th>
+                                                <th scope="col">Percentage</th>
+                                                <th scope="col">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in Model!.Result!)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        @if (item.Position == 1)
+                                                        {
+                                                            <span class="badge badge-warning">@item.PositionLabel</span>
+                                                        }
+                                                        else if (item.Position == 2 || item.Position == 3)
+                                                        {
+                                                            <span class="badge badge-secondary">@item.PositionLabel</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span>@item.PositionLabel</span>
+                                                        }
+                                                    </td>
+                                                    <td>@(item.Year > 0 ? item.Year.ToString() : "-")</td>
+                                                    <td>@item.StandardLabel</td>
+                                                    <td>@Html.DisplayFor(modelItem => item.StudentName)</td>
+                                                    <td>@Html.DisplayFor(modelItem => item.ExamTypeDescription)</td>
+                                                    <td>@item.TotalMarks</td>
+                                                    <td>@item.Percentage.ToString("0.##")%</td>
+                                                    <td>
+                                                        <button type="button" class="btn btn-sm btn-primary" onclick="GetTopperResult(@item.StudentId, @item.Type)">Detail</button>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 4 - Recent Activities and Upcoming Events -->
+            <div class="row">
+                <div class="col-lg-6 col-12 mb-3">
+                    <div class="sms-panel-card p-4 h-100">
+                        <h2 class="sms-panel-title mb-2">Recent Activities</h2>
+                        @if (recentActivities.Count > 0)
+                        {
+                            foreach (var activity in recentActivities)
+                            {
+                                <div class="sms-feed-item">
+                                    <div class="sms-feed-icon @activity.IconColorClass">
+                                        <i class="@activity.IconClass"></i>
+                                    </div>
+                                    <div>
+                                        <div class="sms-feed-title">@activity.Title</div>
+                                        <div class="sms-feed-subtitle">@activity.Subtitle</div>
                                     </div>
                                 </div>
-                                <button type="button" class="btn btn-success btn-sm" data-card-widget="collapse">
-                                    <i class="fas fa-minus"></i>
-                                </button>
-                                <button type="button" class="btn btn-success btn-sm" data-card-widget="remove">
-                                    <i class="fas fa-times"></i>
-                                </button>
-                            </div>
-                            <!-- /. tools -->
-                        </div>
-                        <!-- /.card-header -->
-                        <div class="card-body pt-0">
-                            <!--The calendar -->
-                            <div id="calendar" style="width: 100%"></div>
-                        </div>
-                        <!-- /.card-body -->
+                            }
+                        }
+                        else
+                        {
+                            <div class="text-muted py-4 text-center">No recent activities found.</div>
+                        }
                     </div>
-                    <!-- /.card -->
-                </section>
-                <!-- right col -->
+                </div>
+
+                <div class="col-lg-6 col-12 mb-3">
+                    <div class="sms-panel-card p-4 h-100">
+                        <h2 class="sms-panel-title mb-2">Upcoming Events</h2>
+                        @if (upcomingEvents.Count > 0)
+                        {
+                            foreach (var ev in upcomingEvents)
+                            {
+                                <div class="sms-feed-item">
+                                    <div class="sms-feed-icon @ev.IconColorClass">
+                                        <i class="@ev.IconClass"></i>
+                                    </div>
+                                    <div>
+                                        <div class="sms-feed-title">@ev.Title</div>
+                                        <div class="sms-feed-subtitle">@ev.DateLabel</div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="text-muted py-4 text-center">No upcoming exams or events scheduled.</div>
+                        }
+                    </div>
+                </div>
             </div>
-            <!-- /.row (main row) -->
-        </div><!-- /.container-fluid -->
+        </div>
     </section>
-    <!-- /.content -->
 </div>
 
-<script src="~/plugins/jquery/jquery.min.js"></script>
-<script src="~/dist/js/result/averageResultOfSchool.js"></script>
 @section Scripts {
-    <script src="~/dist/js/pages/dashboard.js"></script>
+    <script>
+        (function () {
+            var canvas = document.getElementById('overallResultsBarChart');
+            if (!canvas || typeof Chart === 'undefined') {
+                return;
+            }
+
+            var labels = @Html.Raw(chartLabelsJson);
+            var values = @Html.Raw(chartValuesJson);
+            if (!labels.length) {
+                return;
+            }
+
+            // Rounded top corners for Chart.js v2 vertical bars
+            if (Chart.elements && Chart.elements.Rectangle && !Chart.elements.Rectangle.prototype._smsRoundedPatched) {
+                Chart.elements.Rectangle.prototype._smsRoundedPatched = true;
+                Chart.elements.Rectangle.prototype.draw = function () {
+                    var ctx = this._chart.ctx;
+                    var vm = this._view;
+                    var left = vm.x - vm.width / 2;
+                    var right = vm.x + vm.width / 2;
+                    var top = vm.y;
+                    var bottom = vm.base;
+                    var radius = Math.min(8, Math.abs(right - left) / 2, Math.abs(bottom - top));
+
+                    ctx.beginPath();
+                    ctx.fillStyle = vm.backgroundColor;
+                    ctx.strokeStyle = vm.borderColor;
+                    ctx.lineWidth = vm.borderWidth || 0;
+
+                    if (bottom - top <= 0) {
+                        ctx.rect(left, top, right - left, bottom - top);
+                        ctx.fill();
+                        return;
+                    }
+
+                    ctx.moveTo(left, bottom);
+                    ctx.lineTo(left, top + radius);
+                    ctx.quadraticCurveTo(left, top, left + radius, top);
+                    ctx.lineTo(right - radius, top);
+                    ctx.quadraticCurveTo(right, top, right, top + radius);
+                    ctx.lineTo(right, bottom);
+                    ctx.closePath();
+                    ctx.fill();
+                };
+            }
+
+            new Chart(canvas.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Average Percentage',
+                        data: values,
+                        backgroundColor: '#5499F8',
+                        hoverBackgroundColor: '#3b82f6',
+                        borderWidth: 0,
+                        barPercentage: 0.72,
+                        categoryPercentage: 0.82
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    legend: {
+                        display: false
+                    },
+                    tooltips: {
+                        mode: 'index',
+                        intersect: false,
+                        backgroundColor: '#ffffff',
+                        titleFontColor: '#111827',
+                        titleFontSize: 13,
+                        titleFontStyle: '600',
+                        bodyFontColor: '#374151',
+                        bodyFontSize: 13,
+                        borderColor: '#e5e7eb',
+                        borderWidth: 1,
+                        cornerRadius: 8,
+                        xPadding: 14,
+                        yPadding: 10,
+                        displayColors: true,
+                        callbacks: {
+                            label: function (tooltipItem) {
+                                return ' Average Percentage  ' + tooltipItem.yLabel + '%';
+                            }
+                        }
+                    },
+                    scales: {
+                        xAxes: [{
+                            gridLines: {
+                                display: false,
+                                drawBorder: false
+                            },
+                            ticks: {
+                                fontColor: '#374151',
+                                fontSize: 13,
+                                padding: 8
+                            }
+                        }],
+                        yAxes: [{
+                            gridLines: {
+                                color: '#eef2f7',
+                                borderDash: [3, 3],
+                                drawBorder: false,
+                                zeroLineColor: '#eef2f7'
+                            },
+                            ticks: {
+                                min: 0,
+                                max: 100,
+                                stepSize: 25,
+                                fontColor: '#6b7280',
+                                fontSize: 12,
+                                padding: 10,
+                                callback: function (value) {
+                                    return value + '%';
+                                }
+                            }
+                        }]
+                    }
+                }
+            });
+        })();
+    </script>
 }

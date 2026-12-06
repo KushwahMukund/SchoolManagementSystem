@@ -1,0 +1,20 @@
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="content-wrapper pt-4 px-4">
+    <div class="container-fluid">
+        <div class="card card-danger">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-shield-alt mr-2"></i>Access Denied</h3>
+            </div>
+            <div class="card-body">
+                <h4>403 - Forbidden</h4>
+                <p>You do not have the necessary permissions or role to access this requested resource.</p>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary mt-2">
+                    <i class="fas fa-arrow-left mr-1"></i> Return to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,81 @@
+@model PagedResult<SchoolManagementSystem2.Models.BroadCast>
+@inject IHttpContextAccessor Accessor
+@using SchoolManagementSystem2.Extensions
+
+@{
+    if (Model != null)
+    {
+        Model.ControllerName = "BroadCast";
+        Model.ActionName = "Index";
+    }
+    var roledetails = Accessor?.HttpContext?.Session != null
+        ? Accessor.HttpContext.Session.GetObject<RoleDetail>("Screen" + RoleManagementEnum.BroadCast.GetHashCode().ToString())
+        : null;
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th scope="col">Message</th>
+            <th scope="col">IsTeacher</th>
+            <th scope="col">IsStudent</th>
+            <th scope="col">Priority</th>
+            <th scope="col">Start Date</th>
+            <th scope="col">End Date</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model?.Results != null && Model.Results.Count > 0)
+        {
+            @foreach (var item in Model.Results)
+            {
+                <tr>
+                    <td>@Html.DisplayFor(modelItem => item.Message)</td>
+                    <td>
+                        @if (item.IsTeacher == true)
+                        {
+                            <input type="checkbox" class="form-check-input" checked disabled>
+                        }
+                        else
+                        {
+                            <input type="checkbox" class="form-check-input" disabled>
+                        }
+                    </td>
+                    <td>
+                        @if (item.IsStudent == true)
+                        {
+                            <input type="checkbox" class="form-check-input" checked disabled>
+                        }
+                        else
+                        {
+                            <input type="checkbox" class="form-check-input" disabled>
+                        }
+                    </td>
+                    <td>@Html.DisplayFor(modelItem => item.MessagePriorityTypeDescription)</td>
+                    <td>@item.StartDate.ToString("dd-MM-yyyy")</td>
+                    <td>@item.EndDate.ToString("dd-MM-yyyy")</td>
+                    <td style="@(roledetails == null || (roledetails != null && roledetails.IsDelete && roledetails.IsEdit) ? "display:inline-block;" : "display:none;")">
+                        <a asp-action="Create" title="Edit" asp-route-id="@item.BroadCastId" style="@(roledetails != null && !roledetails.IsEdit ? "display:none;" : "display:inline-block;")">
+                            <i class="fas fa-edit"></i>
+                        </a><span style="@(roledetails == null || (roledetails != null && roledetails.IsDelete && roledetails.IsEdit) ? "display:inline-block;" : "display:none;")"> |</span>
+                        <a asp-action="Delete" title="Delete" asp-route-id="@item.BroadCastId" onclick="return confirm('Are sure wants to delete?');" style="@(roledetails != null && !roledetails.IsDelete ? "display:none;" : "display:inline-block;")">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="7" class="text-center text-muted py-3">No broadcasts found.</td>
+            </tr>
+        }
+    </tbody>
+</table>
+<div class="row">
+    <div class="col-sm-12">
+        @await Html.PartialAsync("~/Views/Shared/_Pagination.cshtml", Model)
+    </div>
+</div>

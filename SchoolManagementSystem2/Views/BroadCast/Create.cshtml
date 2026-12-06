@@ -9,7 +9,7 @@
                 <div class="col-sm-12 col-xl-6">
                     <div class="card card-primary rounded h-100 p-4">
 
-                        <form asp-action="Create" formaction="post">
+                        <form asp-action="Create" method="post">
                             @Html.HiddenFor(model =>model.BroadCastId)
                             <div class="form-group">
                                 <label asp-for="Message" class="form-label">Message</label>
@@ -36,15 +36,20 @@
                                     <label class="form-check-label">Student</label>
                                 </div>
                             </div>
+                            @{
+                                var todayStr = DateTime.Today.ToString("yyyy-MM-dd");
+                                var startDateVal = (Model != null && Model.StartDate > DateTime.MinValue ? Model.StartDate : DateTime.Today).ToString("yyyy-MM-dd");
+                                var endDateVal = (Model != null && Model.EndDate > DateTime.MinValue ? Model.EndDate : DateTime.Today).ToString("yyyy-MM-dd");
+                                var endDateMin = string.CompareOrdinal(startDateVal, todayStr) > 0 ? startDateVal : todayStr;
+                            }
                             <div class="form-group">
                                 <label asp-for="StartDate" class="control-label">Start Date</label>
-                                <input type="date" asp-for="StartDate" class="form-control" />
+                                <input type="date" asp-for="StartDate" value="@startDateVal" min="@todayStr" class="form-control" />
                                 <span asp-validation-for="StartDate" class="text-danger"></span>
                             </div>
                             <div class="form-group">
                                 <label asp-for="EndDate" class="control-label">End Date</label>
-
-                                <input type="date" asp-for="EndDate" class="form-control" />
+                                <input type="date" asp-for="EndDate" value="@endDateVal" min="@endDateMin" class="form-control" />
                                 <span asp-validation-for="EndDate" class="text-danger"></span>
                             </div>
 
@@ -63,4 +68,31 @@
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        $(function () {
+            var today = '@DateTime.Today.ToString("yyyy-MM-dd")';
+            var $start = $('#StartDate');
+            var $end = $('#EndDate');
+
+            $start.on('change', function () {
+                var startVal = $(this).val();
+                if (!startVal || startVal < today) {
+                    startVal = today;
+                    $(this).val(today);
+                }
+                $end.attr('min', startVal);
+                if (!$end.val() || $end.val() < startVal) {
+                    $end.val(startVal);
+                }
+            });
+
+            $end.on('change', function () {
+                var minEnd = $end.attr('min') || today;
+                var endVal = $(this).val();
+                if (!endVal || endVal < minEnd) {
+                    $(this).val(minEnd);
+                }
+            });
+        });
+    </script>
 }

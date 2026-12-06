@@ -18,9 +18,12 @@
                                 <label asp-for="ClassRooms" class="control-label"></label>
                                 <select asp-for="ClassRoomId" name="ClassRoomId" class="form-control" id="ClassRoomId"  >
                                     <option value="0">--Select Class Room--</option>
-                                    @foreach (var item in Model.ClassRooms)
+                                    @if (Model?.ClassRooms != null)
                                     {
-                                        <option value="@item.ClassRoomId">@item.Section @item.Grade</option>
+                                        @foreach (var item in Model.ClassRooms)
+                                        {
+                                            <option value="@item.ClassRoomId">@item.Section @item.Grade</option>
+                                        }
                                     }
                                 </select>
                             </div>

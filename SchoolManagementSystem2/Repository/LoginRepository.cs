@@ -1,94 +1,87 @@
-﻿//using NuGet.Protocol.Plugins;
+﻿using AutoMapper;
+using Dapper;
 using SchoolManagementSystem2.DataContext;
+using SchoolManagementSystem2.Mappings;
 using SchoolManagementSystem2.Models;
-using System.Data.SqlClient;
 using System.Data;
-using System.Drawing;
 
 namespace SchoolManagementSystem2.Repository
 {
-    public class LoginRepository:ILoginRepository
+    public class LoginRepository : GenericRepository<Login>, ILoginRepository
     {
-        private readonly DbContext dbContext;
-        public LoginRepository(DbContext context)
+        public LoginRepository(DbContext context, IMapper? mapper = null)
+            : base(context, mapper)
         {
-            dbContext = context;
         }
+
         public int TeacherLogin(Login L)
+            => TeacherLoginAsync(L).GetAwaiter().GetResult();
 
+        public Task<int> TeacherLoginAsync(Login L)
         {
-            using (var connection = dbContext.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("TeacherAndStudentLogin", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                cmd.Parameters.AddWithValue("@UserId", L.Email);
-                cmd.Parameters.AddWithValue("@Password", L.Password);
-                cmd.Parameters.AddWithValue("@Role", L.Role);
-                SqlParameter parameter = new SqlParameter();
-                parameter.ParameterName = "@IsValid";
-                parameter.SqlDbType = SqlDbType.Bit;
-                parameter.Direction = ParameterDirection.Output;
-                cmd.Parameters.Add(parameter);
-                
-                cmd.ExecuteNonQuery();
-                int res = Convert.ToInt32(parameter.Value);
+            var dp = new DynamicParameters();
+            dp.Add("@UserId", L.Email);
+            dp.Add("@Password", L.Password);
+            dp.Add("@Role", L.Role);
+            dp.Add("@IsValid", dbType: DbType.Boolean, direction: ParameterDirection.Output);
 
-                return res;
-            }
+            return InsertUpdateAsync("TeacherAndStudentLogin", dp, outputParamName: "@IsValid");
         }
 
-        public Teacher GetTeacherByName(String? email)
-        {
-            Teacher teacher = new Teacher();
-            using (var connection = dbContext.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("GetTeacherByName", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                cmd.Parameters.AddWithValue("@UserName", email);
-                SqlDataReader dataReader = cmd.ExecuteReader();
-                while (dataReader.Read())
-                {
-                    teacher.TeacherId = Convert.ToInt32(dataReader["TeacherId"]);
-                    teacher.Email = Convert.ToString(dataReader["Email"]);
-                    teacher.Password = Convert.ToString(dataReader["Password"]);
-                    teacher.Name = Convert.ToString(dataReader["Name"]);
-                    teacher.DateOfBirth = Convert.ToDateTime(dataReader["DateOfBirth"]);
-                    teacher.Sex = Convert.ToString(dataReader["Sex"]);
-                    teacher.Image = Convert.ToString(dataReader["Image"]);
-                    teacher.Address = Convert.ToString(dataReader["Address"]);
-                    teacher.Phone = Convert.ToString(dataReader["Phone"]);
-                    teacher.ModifiedBy = Convert.ToInt32(dataReader["ModifiedBy"]);
-                }
-                return teacher;
-            }
+        public Teacher? GetTeacherByName(string? email)
+            => GetTeacherByNameAsync(email).GetAwaiter().GetResult();
 
+        public Task<Teacher?> GetTeacherByNameAsync(string? email)
+        {
+            if (string.IsNullOrWhiteSpace(email)) return Task.FromResult<Teacher?>(null);
+
+            return ExecuteSelectSingleAsync<TeacherDbRecord, Teacher>(
+                "GetTeacherByName",
+                new { UserName = email });
         }
 
+        public Student? GetStudentByEmail(string? email)
+            => GetStudentByEmailAsync(email).GetAwaiter().GetResult();
 
-        public Student GetStudentByEmail(String? email)
+        public Task<Student?> GetStudentByEmailAsync(string? email)
         {
-            Student student = new Student();
-            using (var connection = dbContext.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("GetStudentByEmail", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                cmd.Parameters.AddWithValue("@UserName", email);
-                SqlDataReader dataReader = cmd.ExecuteReader();
-                while (dataReader.Read())
-                {
-                    student.StudentId = Convert.ToInt32(dataReader["StudentId"]);
-                    student.Email = Convert.ToString(dataReader["Email"]);
-                    student.Name = Convert.ToString(dataReader["Name"]);
-                    student.Image = Convert.ToString(dataReader["Image"]);
-                    
-                }
-                return student;
-            }
+            if (string.IsNullOrWhiteSpace(email)) return Task.FromResult<Student?>(null);
 
+            return ExecuteSelectSingleAsync<StudentDbRecord, Student>(
+                "GetStudentByEmail",
+                new { UserName = email });
         }
 
+        public Task<AdminUserDbRecord?> GetAdminByEmailAsync(string? email)
+        {
+            if (string.IsNullOrWhiteSpace(email)) return Task.FromResult<AdminUserDbRecord?>(null);
+
+            return ExecuteSelectSingleAsync<AdminUserDbRecord, AdminUserDbRecord>(
+                @"SELECT TOP 1 Id, UserName, Email, Password, FirstName, LastName, RoleId
+                  FROM tblUser
+                  WHERE LOWER(LTRIM(RTRIM(Email))) = LOWER(LTRIM(RTRIM(@Email)))
+                    AND ISNULL(IsDeleted, 0) = 0
+                    AND RoleId = 1;",
+                new { Email = email.Trim() },
+                commandType: CommandType.Text);
+        }
+
+        public async Task<bool> UpdateTeacherPasswordAsync(int teacherId, string passwordHash)
+            => await InsertUpdateAsync(
+                "UPDATE tblTeacher SET Password = @Password, ModifiedDate = GETDATE() WHERE TeacherId = @TeacherId AND ISNULL(IsDelete, 0) = 0",
+                new { Password = passwordHash, TeacherId = teacherId },
+                commandType: CommandType.Text) > 0;
+
+        public async Task<bool> UpdateStudentPasswordAsync(int studentId, string passwordHash)
+            => await InsertUpdateAsync(
+                "UPDATE tblStudent SET Password = @Password, ModifiedDate = GETDATE() WHERE StudentId = @StudentId AND ISNULL(IsDelete, 0) = 0",
+                new { Password = passwordHash, StudentId = studentId },
+                commandType: CommandType.Text) > 0;
+
+        public async Task<bool> UpdateAdminPasswordAsync(int userId, string passwordHash)
+            => await InsertUpdateAsync(
+                "UPDATE tblUser SET Password = @Password, ModifiedDate = GETDATE() WHERE Id = @Id AND ISNULL(IsDeleted, 0) = 0",
+                new { Password = passwordHash, Id = userId },
+                commandType: CommandType.Text) > 0;
     }
 }

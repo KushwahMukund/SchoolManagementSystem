@@ -1,164 +1,104 @@
-﻿using SchoolManagementSystem2.DataContext;
-using SchoolManagementSystem2.Extensions;
+﻿using AutoMapper;
+using SchoolManagementSystem2.DataContext;
+using SchoolManagementSystem2.Mappings;
 using SchoolManagementSystem2.Models;
-using System.Data;
-using System.Data.SqlClient;
-using System.Xml;
 
 namespace SchoolManagementSystem2.Repository
 {
-    public class TimeTableRepository:ITimeTableRepository
+    public class TimeTableRepository : GenericRepository<TimeTable>, ITimeTableRepository
     {
-      private readonly DbContext _context;
-        public TimeTableRepository(DbContext context)
+        public TimeTableRepository(DbContext context, IMapper? mapper = null)
+            : base(context, mapper)
         {
-            _context = context;
         }
 
         public PagedResult<TimeTable> GetTimeTableList(int pageNo, int pageSize)
+            => GetTimeTableListAsync(pageNo, pageSize).GetAwaiter().GetResult();
+
+        public PagedResult<TimeTable> GetTimeTableList(int pageNo, int pageSize, string? searchTerm)
+            => GetTimeTableListAsync(pageNo, pageSize, searchTerm).GetAwaiter().GetResult();
+
+        public Task<PagedResult<TimeTable>> GetTimeTableListAsync(int pageNo, int pageSize, string? searchTerm)
         {
-            List<TimeTable> timeTables = new List<TimeTable>();
-            using (var connection = _context.CreateConnection())
+            if (string.IsNullOrWhiteSpace(searchTerm))
             {
-                SqlCommand cmd = new SqlCommand("GetTimeTableList", (SqlConnection)connection);
-
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@PageNumber", pageNo);
-                cmd.Parameters.AddWithValue("@RowsOfPage", pageSize);
-                SqlParameter TotalRecord = new SqlParameter();
-                TotalRecord.ParameterName = "@TotalRecords";
-                TotalRecord.SqlDbType = System.Data.SqlDbType.Int;
-                TotalRecord.Direction = System.Data.ParameterDirection.Output;
-                cmd.Parameters.Add(TotalRecord);
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = cmd;
-                connection.Open();
-                DataSet ds = new DataSet();
-                da.Fill(ds, "ds");
-                connection.Close();
-
-                for (int i = 0; i < ds.Tables[0].Rows.Count; i++)
-                {
-                    var timeTable = new TimeTable();
-                    {
-                        timeTable.TimeTableId = Convert.ToInt32(ds.Tables[0].Rows[i]["TimeTableId"]);
-                        timeTable.Day = Convert.ToString(ds.Tables[0].Rows[i]["Day"]);
-                        timeTable.Time = Convert.ToString(ds.Tables[0].Rows[i]["Time"]);
-                        timeTable.SubjectName = Convert.ToString(ds.Tables[0].Rows[i]["Sname"]);
-                        timeTable.TeacherName = Convert.ToString(ds.Tables[0].Rows[i]["Tname"]);
-                        timeTables.Add(timeTable);
-                    }
-                }
-                int TotalRecords = int.Parse(cmd.Parameters["@TotalRecords"].Value.ToString());
-                return timeTables.GetPaged<TimeTable>(TotalRecords, pageNo, pageSize, "");
+                return GetTimeTableListAsync(pageNo, pageSize);
             }
 
+            const string countSql = @"
+                SELECT COUNT(*)
+                FROM tblTimeTable tt
+                INNER JOIN tblSubject s ON tt.SubjectId = s.SubjectId
+                INNER JOIN tblTeacher tc ON tt.TeacherId = tc.TeacherId
+                WHERE ISNULL(tt.IsDelete, 0) = 0
+                  AND (
+                      tc.Name LIKE @Search ESCAPE '\'
+                      OR tt.Day LIKE @Search ESCAPE '\'
+                      OR tt.Time LIKE @Search ESCAPE '\'
+                      OR s.Name LIKE @Search ESCAPE '\'
+                  );";
 
+            const string dataSql = @"
+                WITH FilteredTimeTables AS (
+                    SELECT
+                        ROW_NUMBER() OVER (ORDER BY tt.TimeTableId DESC) AS RowNumber,
+                        tt.TimeTableId,
+                        tt.Day,
+                        tt.Time,
+                        s.Name AS Sname,
+                        tc.Name AS Tname
+                    FROM tblTimeTable tt
+                    INNER JOIN tblSubject s ON tt.SubjectId = s.SubjectId
+                    INNER JOIN tblTeacher tc ON tt.TeacherId = tc.TeacherId
+                    WHERE ISNULL(tt.IsDelete, 0) = 0
+                      AND (
+                          tc.Name LIKE @Search ESCAPE '\'
+                          OR tt.Day LIKE @Search ESCAPE '\'
+                          OR tt.Time LIKE @Search ESCAPE '\'
+                          OR s.Name LIKE @Search ESCAPE '\'
+                      )
+                )
+                SELECT TimeTableId, Day, Time, Sname, Tname
+                FROM FilteredTimeTables
+                WHERE RowNumber BETWEEN ((@PageNumber - 1) * @RowsOfPage + 1) AND (@PageNumber * @RowsOfPage)
+                ORDER BY RowNumber;";
+
+            return SearchPagedAsync<TimeTableDbRecord>(countSql, dataSql, searchTerm, pageNo, pageSize, "TimeTable");
         }
 
+        public Task<PagedResult<TimeTable>> GetTimeTableListAsync(int pageNo, int pageSize)
+            => GetPagedListAsync<TimeTableDbRecord>("GetTimeTableList", pageNo, pageSize, "TimeTable");
 
         public int InsertupdateTimeTable(TimeTable Tt)
-        {
-            using (var connection = _context.CreateConnection())
+            => InsertupdateTimeTableAsync(Tt).GetAwaiter().GetResult();
+
+        public Task<int> InsertupdateTimeTableAsync(TimeTable Tt)
+            => InsertUpdateAsync("InsertupdateTimeTable", new
             {
-                SqlCommand cmd = new SqlCommand("InsertupdateTimeTable", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                cmd.Parameters.AddWithValue("@TimeTableId", Tt.TimeTableId);
-                cmd.Parameters.AddWithValue("@Day", Tt.Day);
-                cmd.Parameters.AddWithValue("@Time", Tt.Time);
-                cmd.Parameters.AddWithValue("@SubjectId",Tt.SubjectId);
-                cmd.Parameters.AddWithValue("@TeacherId", Tt.TeacherId);
-                cmd.Parameters.AddWithValue("@UserId", Tt.CreatedBy);
-                SqlParameter outPutParameter = new SqlParameter();
-                outPutParameter.ParameterName = "@ReturnId";
-                outPutParameter.SqlDbType = System.Data.SqlDbType.Int;
-                outPutParameter.Direction = System.Data.ParameterDirection.Output;
-                cmd.Parameters.Add(outPutParameter);
-                SqlParameter ReturnDuplicate = new SqlParameter();
-                ReturnDuplicate.ParameterName = "@ReturnDuplicate";
-                ReturnDuplicate.SqlDbType = System.Data.SqlDbType.Int;
-                ReturnDuplicate.Direction = System.Data.ParameterDirection.Output;
-                cmd.Parameters.Add(ReturnDuplicate);
-                cmd.ExecuteScalar();
+                Tt.TimeTableId,
+                Tt.Day,
+                Tt.SubjectId,
+                Tt.TeacherId,
+                Tt.Time,
+                UserId = Tt.CreatedBy
+            });
 
-                int test = int.Parse(cmd.Parameters["@ReturnDuplicate"].Value.ToString());
+        public TimeTable? GetTimeTableById(int? id)
+            => GetTimeTableByIdAsync(id).GetAwaiter().GetResult();
 
-                return test;
-            }
-
-        }
-
-        public TimeTable GetTimeTableById(int? id)
-        {
-            TimeTable timeTable = new TimeTable();
-            using (var connection =_context.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("GetTimeTableById", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                cmd.Parameters.AddWithValue("@TimeTableId", id);
-                SqlDataReader dataReader = cmd.ExecuteReader();
-                while (dataReader.Read())
-                {
-                    timeTable.TimeTableId = Convert.ToInt32(dataReader["TimeTableId"]);
-                    timeTable.Day = Convert.ToString(dataReader["Day"]);
-                    timeTable.Time = Convert.ToString(dataReader["Time"]);
-                    timeTable.SubjectId = Convert.ToInt32(dataReader["SubjectId"]);
-                    timeTable.TeacherId = Convert.ToInt32(dataReader["TeacherId"]);
-                    timeTable.ModifiedBy = Convert.ToInt32(dataReader["ModifiedBy"]);
-                }
-                return timeTable;
-            }
-
-        }
-
+        public Task<TimeTable?> GetTimeTableByIdAsync(int? id)
+            => GetByIdAsync<TimeTableDbRecord>("GetTimeTableById", "@TimeTableId", id);
 
         public int DeleteTimeTableById(int? id)
-        {
-            using (var connection = _context.CreateConnection())
-            {
-                var cmd = new SqlCommand("DeleteTimeTableById", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@TimeTableId", id);
-                return cmd.ExecuteNonQuery();
-            }
+            => DeleteTimeTableByIdAsync(id).GetAwaiter().GetResult();
 
-        }
-
+        public Task<int> DeleteTimeTableByIdAsync(int? id)
+            => DeleteAsync("DeleteTimeTableById", "@TimeTableId", id);
 
         public List<TimeTable> GetTimeTable()
-        {
-            List<TimeTable> timeTables = new List<TimeTable>();
-            using (var connection = _context.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("GetTimeTable", (SqlConnection)connection);
+            => GetTimeTableAsync().GetAwaiter().GetResult();
 
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                SqlDataReader dataReader = cmd.ExecuteReader();
-                while (dataReader.Read())
-                {
-                    var timeTable = new TimeTable();
-                    {
-                        timeTable.TimeTableId = Convert.ToInt32(dataReader["TimeTableId"]);
-                        timeTable.TeacherName = Convert.ToString(dataReader["TeacherName"]);
-                        timeTable.Time = Convert.ToString(dataReader["Time"]);
-                        timeTable.SubjectName = Convert.ToString(dataReader["SubjectName"]);
-                        timeTable.Day = Convert.ToString(dataReader["Day"]);
-
-                        timeTables.Add(timeTable);
-                    }
-                }
-                return timeTables;
-            }
-
-
-        }
+        public Task<List<TimeTable>> GetTimeTableAsync()
+            => SelectAllAsync<TimeTableDbRecord>("GetTimeTable");
     }
-
- 
-
 }
