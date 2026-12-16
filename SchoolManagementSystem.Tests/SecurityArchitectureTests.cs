@@ -19,6 +19,7 @@ namespace SchoolManagementSystem.Tests
         [InlineData(typeof(BroadCastController))]
         [InlineData(typeof(ResultController))]
         [InlineData(typeof(RoleManagementController))]
+        [InlineData(typeof(ChatBotController))]
         public void ProtectedControllers_MustHaveAuthorizeAttribute(Type controllerType)
         {
             var authAttribute = controllerType.GetCustomAttribute<AuthorizeAttribute>(inherit: true);

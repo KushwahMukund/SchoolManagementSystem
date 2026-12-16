@@ -1,0 +1,77 @@
+@inject IHttpContextAccessor Accessor
+@{
+    var userName = Accessor?.HttpContext?.Session?.GetString("UserId")
+                   ?? Accessor?.HttpContext?.User?.Identity?.Name
+                   ?? "user";
+    var roleType = Accessor?.HttpContext?.Session?.GetString("RoleType")
+                   ?? Accessor?.HttpContext?.User?.FindFirst("RoleType")?.Value
+                   ?? "User";
+    var userKey = $"{roleType}_{userName}";
+}
+
+<div id="smsChatbotContainer" data-user-key="@userKey">
+    @Html.AntiForgeryToken()
+
+    <button type="button"
+            id="smsChatbotLauncher"
+            class="sms-chatbot-launcher"
+            aria-label="Open SMS Help Assistant"
+            aria-expanded="false"
+            aria-controls="smsChatbotWindow"
+            title="Need help? Ask SMS Assistant">
+        <i class="fas fa-robot"></i>
+        <span class="sms-chatbot-launcher-text">Help Assistant</span>
+    </button>
+
+    <section id="smsChatbotWindow"
+             class="sms-chatbot-window"
+             role="dialog"
+             aria-label="SMS Help Assistant"
+             aria-modal="false">
+        <header class="sms-chatbot-header">
+            <div class="sms-chatbot-header-info">
+                <div class="sms-chatbot-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div>
+                    <h2 class="sms-chatbot-title">SMS Help Assistant</h2>
+                    <p class="sms-chatbot-subtitle">Instant solutions &amp; quick search</p>
+                </div>
+            </div>
+            <div class="sms-chatbot-header-actions">
+                <button type="button"
+                        id="smsChatbotClearBtn"
+                        class="sms-chatbot-icon-btn"
+                        title="Clear conversation"
+                        aria-label="Clear conversation">
+                    <i class="fas fa-redo-alt"></i>
+                </button>
+                <button type="button"
+                        id="smsChatbotCloseBtn"
+                        class="sms-chatbot-icon-btn"
+                        title="Close assistant"
+                        aria-label="Close assistant">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </header>
+
+        <div id="smsChatbotMessages" class="sms-chatbot-messages" aria-live="polite"></div>
+
+        <form id="smsChatbotForm" class="sms-chatbot-form" autocomplete="off">
+            <input type="text"
+                   id="smsChatbotInput"
+                   class="sms-chatbot-input"
+                   maxlength="500"
+                   placeholder="Ask a question or search records..."
+                   aria-label="Ask the assistant a question" />
+            <button type="submit"
+                    id="smsChatbotSendBtn"
+                    class="sms-chatbot-send-btn"
+                    title="Send message"
+                    aria-label="Send message">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </form>
+    </section>
+</div>

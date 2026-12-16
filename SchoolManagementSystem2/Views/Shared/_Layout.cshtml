@@ -30,6 +30,7 @@
     <link href="~/plugins/select2/css/select2.min.css" rel="stylesheet" />
     <link href="~/plugins/daterangepicker/daterangepicker.css" rel="stylesheet" />
     <link rel="stylesheet" href="~/plugins/toastr/toastr.min.css">
+    <link rel="stylesheet" href="~/css/chatbot.css" asp-append-version="true">
 </head>
 <body class="hold-transition sidebar-mini layout-fixed">
     <div class="wrapper">
@@ -110,6 +111,10 @@
  @*    <script src="~/dist/js/broadcastmessage/broadcastmessage.js"></script>
     <script src="~/dist/js/directchat.js"></script>
     <script src="~/dist/js/chat/chat.js"></script> *@
+    @await Html.PartialAsync("~/Views/Shared/_ChatbotWidget.cshtml")
+    <script src="~/js/signalr/dist/browser/signalr.min.js" asp-append-version="true"></script>
+    <script src="~/js/broadcastSignalR.js" asp-append-version="true"></script>
+    <script src="~/js/chatbot.js" asp-append-version="true"></script>
     @await Html.PartialAsync("~/Views/Shared/_MessagePartial.cshtml")
     @RenderSection("Scripts", required: false)
 

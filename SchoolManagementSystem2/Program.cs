@@ -5,6 +5,8 @@ using SchoolManagementSystem2.Hubs;
 using SchoolManagementSystem2.Mappings;
 using SchoolManagementSystem2.Middleware;
 using SchoolManagementSystem2.Repository;
+using SchoolManagementSystem2.Services.BroadCastNotification;
+using SchoolManagementSystem2.Services.ChatBot;
 using SchoolManagementSystem2.Services.Email;
 using SchoolManagementSystem2.Services.Export;
 using SchoolManagementSystem2.Services.Security;
@@ -19,6 +21,8 @@ builder.Services.AddAutoMapper(typeof(MappingProfile).Assembly);
 builder.Services.AddSingleton<IPasswordHasherService, PasswordHasherService>();
 builder.Services.AddSingleton<IExcelExportService, ClosedXmlExcelExportService>();
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
+builder.Services.AddScoped<IChatBotService, ChatBotService>();
+builder.Services.AddScoped<IBroadCastNotificationService, BroadCastNotificationService>();
 
 // Http Context
 builder.Services.AddHttpContextAccessor();
@@ -104,6 +108,9 @@ app.UseRouting();
 app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapHub<BroadCastHub>("/broadcastHub");
+app.MapHub<ChatHub>("/chatHub");
 
 app.MapControllerRoute(
     name: "default",

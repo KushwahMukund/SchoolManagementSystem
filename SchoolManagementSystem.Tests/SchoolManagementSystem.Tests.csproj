@@ -5,11 +5,15 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
-    <AppOutDir Condition="'$(AppOutDir)' == ''">..\SchoolManagementSystem2\bin\Debug\net9.0\</AppOutDir>
   </PropertyGroup>
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SchoolManagementSystem2\SchoolManagementSystem2.csproj" />
+    <ProjectReference Include="..\SchoolManagementSystem2.API\SchoolManagementSystem2.API.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -30,21 +34,6 @@
     </Reference>
     <Reference Include="Castle.Core">
       <HintPath>C:\Users\HP\.nuget\packages\castle.core\5.1.1\lib\net6.0\Castle.Core.dll</HintPath>
-    </Reference>
-    <Reference Include="SchoolManagementSystem2">
-      <HintPath>$(AppOutDir)SchoolManagementSystem2.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Data.SqlClient">
-      <HintPath>$(AppOutDir)System.Data.SqlClient.dll</HintPath>
-    </Reference>
-    <Reference Include="Dapper">
-      <HintPath>$(AppOutDir)Dapper.dll</HintPath>
-    </Reference>
-    <Reference Include="AutoMapper">
-      <HintPath>$(AppOutDir)AutoMapper.dll</HintPath>
-    </Reference>
-    <Reference Include="SchoolManagementSystem2.API">
-      <HintPath>..\SchoolManagementSystem2.API\bin\Debug\net9.0\SchoolManagementSystem2.API.dll</HintPath>
     </Reference>
   </ItemGroup>
 

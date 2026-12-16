@@ -7,6 +7,7 @@ namespace SchoolManagementSystem2.Models
         public int TimeTableId { get; set; }
 
         public List<Teacher>? Teachers { get; set; }
+        [System.Text.Json.Serialization.JsonIgnore]
         public List<Teacher>? teachers
         {
             get => Teachers;

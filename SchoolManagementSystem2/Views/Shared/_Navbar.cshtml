@@ -16,16 +16,15 @@
         <li class="nav-item dropdown">
             <a class="nav-link" data-toggle="dropdown" href="#">
                 <i class="far fa-comments"></i>
-                <span class="badge badge-danger navbar-badge">@(Model?.Count ?? 0)</span>
+                <span id="smsBroadcastBadge" class="badge badge-danger navbar-badge">@(Model?.Count ?? 0)</span>
             </a>
             <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
-
-
+                <div id="smsBroadcastList">
                 @if (Model != null)
                 {
                     @foreach (var item in Model)
                     {
-                        <a href="#" class="dropdown-item">
+                        <a href="/BroadCast/Index" class="dropdown-item">
                             <!-- Message Start -->
                             <div class="media">
                                 <img src="~/dist/img/user1-128x128.jpg" alt="User Avatar" class="img-size-50 mr-3 img-circle">
@@ -54,9 +53,16 @@
                         <div class="dropdown-divider"></div>
                     }
                 }
+                </div>
 
                 <a href="/BroadCast/Index" class="dropdown-item dropdown-footer">See All Messages</a>
             </div>
+        </li>
+        <!-- Chatbot Quick Launcher -->
+        <li class="nav-item">
+            <a href="#" id="smsChatbotNavbarBtn" class="nav-link text-primary font-weight-semibold" title="Open SMS Help Assistant">
+                <i class="fas fa-robot mr-1"></i> <span class="d-none d-sm-inline">Help Bot</span>
+            </a>
         </li>
         <!-- Notifications Dropdown Menu -->
         <li class="nav-item">

@@ -9,6 +9,7 @@ namespace SchoolManagementSystem2.Models
         public List<Subject>? Subjects { get; set; }
 
         public List<Exam>? Exams { get; set; }
+        [System.Text.Json.Serialization.JsonIgnore]
         public List<Exam>? exams
         {
             get => Exams;
