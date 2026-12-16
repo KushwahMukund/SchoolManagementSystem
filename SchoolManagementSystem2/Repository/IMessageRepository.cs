@@ -1,6 +1,8 @@
-﻿namespace SchoolManagementSystem2.Repository
+﻿using SchoolManagementSystem2.Models;
+
+namespace SchoolManagementSystem2.Repository
 {
-    public interface IMessageRepository
+    public interface IMessageRepository : IGenericRepository<Message>
     {
     }
 }

@@ -2,17 +2,27 @@
 
 namespace SchoolManagementSystem2.Repository
 {
-    public interface ISubjectRepository
+    public interface ISubjectRepository : IGenericRepository<Subject>
     {
         PagedResult<Subject> GetSubjectList(int pageNo, int PageSize);
-        int InsertUpdateSubject(Subject s);
+        Task<PagedResult<Subject>> GetSubjectListAsync(int pageNo, int pageSize);
 
-        Subject GetSubjectById(int? id);
+        PagedResult<Subject> GetSubjectList(int pageNo, int pageSize, string? searchTerm);
+        Task<PagedResult<Subject>> GetSubjectListAsync(int pageNo, int pageSize, string? searchTerm);
+
+        int InsertUpdateSubject(Subject s);
+        Task<int> InsertUpdateSubjectAsync(Subject s);
+
+        Subject? GetSubjectById(int? id);
+        Task<Subject?> GetSubjectByIdAsync(int? id);
 
         int DeleteSubject(int? id);
-        List<Subject> GetSubjectByName();
+        Task<int> DeleteSubjectAsync(int? id);
 
+        List<Subject> GetSubjectByName();
+        Task<List<Subject>> GetSubjectByNameAsync();
 
         List<Subject> GetSubjectNameByClassRoomId(int? id);
+        Task<List<Subject>> GetSubjectNameByClassRoomIdAsync(int? id);
     }
 }

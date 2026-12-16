@@ -1,109 +1,38 @@
-﻿using SchoolManagementSystem2.DataContext;
+﻿using AutoMapper;
+using SchoolManagementSystem2.DataContext;
 using SchoolManagementSystem2.Models;
-using System.Data;
-using System.Data.SqlClient;
 
 namespace SchoolManagementSystem2.Repository
 {
-    public class RoleManagementRepository : IRoleManagementRepository
+    public class RoleManagementRepository : GenericRepository<RoleDetail>, IRoleManagementRepository
     {
-        private readonly DbContext _dbContext;
-        public RoleManagementRepository(DbContext dbContext)
+        public RoleManagementRepository(DbContext dbContext, IMapper? mapper = null)
+            : base(dbContext, mapper)
         {
-            _dbContext = dbContext;
         }
 
-        public int InsertUpdateRole(int RoleType, int UserId,  int ScreenId, bool IsAdd, 
-            bool IsEdit, bool IsDelete)
-        {
-            using (var connection = _dbContext.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("InsertUpdateRole", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                
-                cmd.Parameters.AddWithValue("@RoleType", RoleType);
-                cmd.Parameters.AddWithValue("@UserId", UserId);
-                cmd.Parameters.AddWithValue("@ScreenId", ScreenId);
-                cmd.Parameters.AddWithValue("@IsAdd", IsAdd);
-                cmd.Parameters.AddWithValue("@IsEdit", IsEdit);
-                cmd.Parameters.AddWithValue("@IsDelete", IsDelete);
-                return cmd.ExecuteNonQuery();
+        public int InsertUpdateRole(int RoleType, int UserId, int ScreenId, bool IsAdd, bool IsEdit, bool IsDelete)
+            => InsertUpdateRoleAsync(RoleType, UserId, ScreenId, IsAdd, IsEdit, IsDelete).GetAwaiter().GetResult();
 
-            }
-
-        }
-
+        public Task<int> InsertUpdateRoleAsync(int RoleType, int UserId, int ScreenId, bool IsAdd, bool IsEdit, bool IsDelete)
+            => InsertUpdateAsync("InsertUpdateRole", new { RoleType, UserId, ScreenId, IsAdd, IsEdit, IsDelete });
 
         public RoleManagement GetRoleManagementListByRoleType(int? id)
+            => GetRoleManagementListByRoleTypeAsync(id).GetAwaiter().GetResult();
+
+        public async Task<RoleManagement> GetRoleManagementListByRoleTypeAsync(int? id)
         {
-            
-            List<RoleDetail> roleDetails = new List<RoleDetail>();
-            RoleManagement roleManagements = new RoleManagement();
-            using (var connection = _dbContext.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("[GetRoleManagementListByRoleType]", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@RoleType", id);
-                connection.Open();
-                
-                SqlDataReader dataReader = cmd.ExecuteReader();
-                while (dataReader.Read())
-                {
-                    var roleDetail = new RoleDetail();
-                    {
-                        //roleManagement.RoleType = Convert.ToInt32(dataReader["RoleType"]);
-                        roleDetail.ScreenId = Convert.ToInt32(dataReader["ScreenId"]);
-                        roleDetail.IsAdd = Convert.ToBoolean(dataReader["IsAdd"]);
-                        roleDetail.IsEdit = Convert.ToBoolean(dataReader["IsEdit"]);
-                        roleDetail.IsDelete = Convert.ToBoolean(dataReader["IsDelete"]);
-
-                    }
-
-                    roleDetails.Add(roleDetail);
-                        //roleManagements.Add(roleManagement); 
-                            
-                    }
-                }
-               
-                roleManagements.RoleDetails = roleDetails ?? new List<RoleDetail>();
-                return roleManagements;
-            }
-
-
-        public RoleManagement GetRoleManagementList()
-        {
-
-            List<RoleDetail> roleDetails = new List<RoleDetail>();
-            RoleManagement roleManagements = new RoleManagement();
-            using (var connection = _dbContext.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("[GetRoleManagementList]", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                
-                connection.Open();
-
-                SqlDataReader dataReader = cmd.ExecuteReader();
-                while (dataReader.Read())
-                {
-                    var roleDetail = new RoleDetail();
-                    {
-                        roleDetail.ScreenId = Convert.ToInt32(dataReader["ScreenId"]);
-                        roleDetail.IsAdd = Convert.ToBoolean(dataReader["IsAdd"]);
-                        roleDetail.IsEdit = Convert.ToBoolean(dataReader["IsEdit"]);
-                        roleDetail.IsDelete = Convert.ToBoolean(dataReader["IsDelete"]);
-
-                    }
-
-                    roleDetails.Add(roleDetail);
-
-                }
-            }
-
-            roleManagements.RoleDetails = roleDetails;
-            return roleManagements;
+            var roleDetails = await SelectAllAsync("[GetRoleManagementListByRoleType]", new { RoleType = id });
+            return new RoleManagement { RoleDetails = roleDetails };
         }
 
-    }
-    }
+        public RoleManagement GetRoleManagementList()
+            => GetRoleManagementListAsync().GetAwaiter().GetResult();
 
+        public async Task<RoleManagement> GetRoleManagementListAsync()
+        {
+            var roleDetails = await SelectAllAsync("[GetRoleManagementList]");
+            return new RoleManagement { RoleDetails = roleDetails };
+        }
+    }
+}

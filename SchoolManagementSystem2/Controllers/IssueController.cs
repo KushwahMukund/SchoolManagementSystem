@@ -1,79 +1,123 @@
-﻿using ClosedXML.Excel;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SchoolManagementSystem2.Helpers;
 using SchoolManagementSystem2.Models;
 using SchoolManagementSystem2.Repository;
-using System.Data;
+using SchoolManagementSystem2.Services.Export;
 
 namespace SchoolManagementSystem2.Controllers
 {
+    [Authorize]
     public class IssueController : Controller
     {
         private readonly IIssueRepository _issueRepository;
         private readonly IStudentRepository _studentRepository;
-        public IssueController(IIssueRepository issueRepository,IStudentRepository studentRepository)
+        private readonly IExcelExportService _excelExportService;
+
+        public IssueController(
+            IIssueRepository issueRepository,
+            IStudentRepository studentRepository,
+            IExcelExportService excelExportService)
         {
             _issueRepository = issueRepository;
             _studentRepository = studentRepository;
+            _excelExportService = excelExportService;
         }
 
-        public IActionResult Index(int pageNo=1)
+        [HttpGet]
+        public async Task<IActionResult> Index(int? pageNo = 1, int? id = null, string? search = null)
         {
             ViewBag.SelectedMenu = "Issue";
-            return View(_issueRepository.GetIssueList(pageNo,ConstantHelper.PageSize));
+            ViewBag.SearchTerm = search?.Trim();
+            int page = pageNo ?? id ?? 1;
+            var list = await GetIssuesPageAsync(page, search);
+            return View(list);
         }
-        [HttpPost]
-        public IActionResult Export()
-        {
-            DataTable dt = new DataTable("Issue");
-            dt.Columns.AddRange(new DataColumn[3] { new DataColumn("Student Name"),
-                                        new DataColumn("Issue Type"),
-                                        new DataColumn("Is Resolved")
 
-                                        });
-
-            var issues = _issueRepository.GetIssue();
-            ;
-
-            foreach (var issue in issues)
-            {
-                dt.Rows.Add(issue.Name, issue.Type, issue.IsResolved);
-            }
-
-            using (XLWorkbook wb = new XLWorkbook())
-            {
-                wb.Worksheets.Add(dt);
-                using (MemoryStream stream = new MemoryStream())
-                {
-                    wb.SaveAs(stream);
-                    return File(stream.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Issue.xlsx");
-                }
-            }
-        }
         [HttpGet]
-        public IActionResult Create(int? id)
+        public async Task<PartialViewResult> Search(string? search = null, int pageNo = 1)
+        {
+            var list = await GetIssuesPageAsync(pageNo, search);
+            return PartialView("~/Views/Issue/_IssueTable.cshtml", list);
+        }
+
+        private async Task<PagedResult<Issue>> GetIssuesPageAsync(int pageNo, string? search)
+        {
+            if (pageNo < 1) pageNo = 1;
+            var trimmedSearch = search?.Trim();
+            return string.IsNullOrWhiteSpace(trimmedSearch)
+                ? await _issueRepository.GetIssueListAsync(pageNo, ConstantHelper.PageSize)
+                : await _issueRepository.GetIssueListAsync(pageNo, ConstantHelper.PageSize, trimmedSearch);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Export()
+        {
+            var issues = await _issueRepository.GetIssueAsync();
+
+            var columns = new Dictionary<string, Func<Issue, object?>>
+            {
+                { "Student Name", i => i.Name },
+                { "Issue Type", i => i.Type },
+                { "Is Resolved", i => i.IsResolved ? "Yes" : "No" }
+            };
+
+            var fileBytes = _excelExportService.ExportToExcel(issues, "Issue", columns);
+            return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Issue.xlsx");
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Create(int? id)
         {
             ViewBag.SelectedMenu = "Issue";
             var issue = new Issue();
-            if(id.HasValue)
+            if (id.HasValue && id.Value > 0)
             {
-                issue = _issueRepository.GetIssueById(id);
+                issue = await _issueRepository.GetIssueByIdAsync(id.Value) ?? new Issue();
             }
-            issue.Students = _studentRepository.GetStudentName();
+            issue.Students = await _studentRepository.GetStudentNameAsync();
             return View(issue);
         }
+
         [HttpPost]
-        public IActionResult Create(Issue I)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(Issue issue)
         {
-            _issueRepository.InsertUpdateIssue(I);
-            return RedirectToAction("Index");
+            if (!ModelState.IsValid)
+            {
+                ViewBag.SelectedMenu = "Issue";
+                issue.Students = await _studentRepository.GetStudentNameAsync();
+                return View(issue);
+            }
+
+            await _issueRepository.InsertUpdateIssueAsync(issue);
+            TempData["MessageCode"] = MessageCodeEnum.Success.GetHashCode();
+            TempData["Messages"] = issue.IssueId > 0 ? "Issue updated successfully." : "Issue reported successfully.";
+            return RedirectToAction(nameof(Index));
         }
 
-        public IActionResult Delete(int? id)
+        [HttpGet]
+        public async Task<IActionResult> Delete(int? id)
         {
-            _issueRepository.DeleteIssue(id);
-            return RedirectToAction("Index");
+            if (id.HasValue && id.Value > 0)
+            {
+                await _issueRepository.DeleteIssueAsync(id.Value);
+                TempData["MessageCode"] = MessageCodeEnum.Success.GetHashCode();
+                TempData["Messages"] = "Issue deleted successfully.";
+            }
+            return RedirectToAction(nameof(Index));
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [ActionName("Delete")]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            await _issueRepository.DeleteIssueAsync(id);
+            TempData["MessageCode"] = MessageCodeEnum.Success.GetHashCode();
+            TempData["Messages"] = "Issue deleted successfully.";
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

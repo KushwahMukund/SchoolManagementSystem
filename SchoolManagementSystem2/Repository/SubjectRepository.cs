@@ -1,178 +1,131 @@
-﻿using SchoolManagementSystem2.Controllers;
+﻿using AutoMapper;
+using Dapper;
 using SchoolManagementSystem2.DataContext;
-using SchoolManagementSystem2.Extensions;
+using SchoolManagementSystem2.Mappings;
 using SchoolManagementSystem2.Models;
 using System.Data;
-using System.Data.SqlClient;
 
 namespace SchoolManagementSystem2.Repository
 {
-    public class SubjectRepository:ISubjectRepository
+    public class SubjectRepository : GenericRepository<Subject>, ISubjectRepository
     {
-        private readonly DbContext dbContext;
-        public SubjectRepository(DbContext context)
+        public SubjectRepository(DbContext context, IMapper? mapper = null)
+            : base(context, mapper)
         {
-            dbContext = context;
         }
 
-       
         public PagedResult<Subject> GetSubjectList(int pageNo, int PageSize)
-        {
-            List<Subject> subjects = new List<Subject>();   
-            using (var connection = dbContext.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("GetSubjectList", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
+            => GetSubjectListAsync(pageNo, PageSize).GetAwaiter().GetResult();
 
-                cmd.Parameters.AddWithValue("@PageNumber", pageNo);
-                cmd.Parameters.AddWithValue("@RowsOfPage", PageSize);
-                SqlParameter ReturnDuplicate = new SqlParameter();
-                ReturnDuplicate.ParameterName = "@TotalRecords";
-                ReturnDuplicate.SqlDbType = System.Data.SqlDbType.Int;
-                ReturnDuplicate.Direction = System.Data.ParameterDirection.Output;
-                cmd.Parameters.Add(ReturnDuplicate);
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = cmd;
-                connection.Open();
-                DataSet ds = new DataSet();
-                da.Fill(ds, "ds");
-                connection.Close();
-                for (int i = 0; i < ds.Tables[0].Rows.Count; i++)
-                {
-                    var subject = new Subject();
-                    {
-                        subject.SubjectId = Convert.ToInt32(ds.Tables[0].Rows[i]["SubjectId"]);
-                        subject.Name = Convert.ToString(ds.Tables[0].Rows[i]["Name"]);
-                        subject.Grade = Convert.ToInt32(ds.Tables[0].Rows[i]["Grade"]);
-                        subject.Description = Convert.ToString(ds.Tables[0].Rows[i]["Description"]);
-                          subjects.Add(subject);
-                    }
-                }
-                int TotalRecords = int.Parse(cmd.Parameters["@TotalRecords"].Value.ToString());
-                return subjects.GetPaged<Subject>(TotalRecords, pageNo, PageSize, "");
+        public PagedResult<Subject> GetSubjectList(int pageNo, int pageSize, string? searchTerm)
+            => GetSubjectListAsync(pageNo, pageSize, searchTerm).GetAwaiter().GetResult();
+
+        public Task<PagedResult<Subject>> GetSubjectListAsync(int pageNo, int pageSize, string? searchTerm)
+        {
+            if (string.IsNullOrWhiteSpace(searchTerm))
+            {
+                return GetSubjectListAsync(pageNo, pageSize);
             }
-            
+
+            const string countSql = @"
+                SELECT COUNT(*)
+                FROM tblSubject
+                WHERE ISNULL(IsDelete, 0) = 0
+                  AND (
+                      ISNULL(SubjectCode, '') LIKE @Search ESCAPE '\'
+                      OR Name LIKE @Search ESCAPE '\'
+                      OR CAST(Grade AS NVARCHAR(20)) LIKE @Search ESCAPE '\'
+                      OR ISNULL(SubjectType, '') LIKE @Search ESCAPE '\'
+                      OR ISNULL(Status, '') LIKE @Search ESCAPE '\'
+                      OR ISNULL(Description, '') LIKE @Search ESCAPE '\'
+                  );";
+
+            const string dataSql = @"
+                WITH FilteredSubjects AS (
+                    SELECT
+                        ROW_NUMBER() OVER (ORDER BY SubjectId DESC) AS RowNumber,
+                        SubjectId,
+                        SubjectCode,
+                        Name,
+                        Grade,
+                        SubjectType,
+                        Status,
+                        Description
+                    FROM tblSubject
+                    WHERE ISNULL(IsDelete, 0) = 0
+                      AND (
+                          ISNULL(SubjectCode, '') LIKE @Search ESCAPE '\'
+                          OR Name LIKE @Search ESCAPE '\'
+                          OR CAST(Grade AS NVARCHAR(20)) LIKE @Search ESCAPE '\'
+                          OR ISNULL(SubjectType, '') LIKE @Search ESCAPE '\'
+                          OR ISNULL(Status, '') LIKE @Search ESCAPE '\'
+                          OR ISNULL(Description, '') LIKE @Search ESCAPE '\'
+                      )
+                )
+                SELECT SubjectId, SubjectCode, Name, Grade, SubjectType, Status, Description
+                FROM FilteredSubjects
+                WHERE RowNumber BETWEEN ((@PageNumber - 1) * @RowsOfPage + 1) AND (@PageNumber * @RowsOfPage)
+                ORDER BY RowNumber;";
+
+            return SearchPagedAsync<SubjectDbRecord>(countSql, dataSql, searchTerm, pageNo, pageSize, "Subject");
         }
+
+        public Task<PagedResult<Subject>> GetSubjectListAsync(int pageNo, int pageSize)
+            => GetPagedListAsync<SubjectDbRecord>("GetSubjectList", pageNo, pageSize, "Subject");
 
         public int InsertUpdateSubject(Subject s)
+            => InsertUpdateSubjectAsync(s).GetAwaiter().GetResult();
+
+        public Task<int> InsertUpdateSubjectAsync(Subject s)
         {
-            using(var connection= dbContext.CreateConnection())
+            var trimmedCode = s.SubjectCode?.Trim();
+            if (string.IsNullOrWhiteSpace(trimmedCode))
             {
-                SqlCommand cmd = new SqlCommand("InsertUpdateSubject", (SqlConnection)connection);
-                cmd.CommandType=CommandType.StoredProcedure;
-                connection.Open();
-                cmd.Parameters.AddWithValue("@SubjectId",s.SubjectId);
-                cmd.Parameters.AddWithValue("@Name", s.Name);
-                cmd.Parameters.AddWithValue("@Grade", s.Grade);
-                cmd.Parameters.AddWithValue("@Description", s.Description);
-                cmd.Parameters.AddWithValue("@IsDelete", s.IsDelete);
-                cmd.Parameters.AddWithValue("@CreatedDate", s.CreatedDate);
-                cmd.Parameters.AddWithValue("@CreatedBy", s.CreatedBy);
-                cmd.Parameters.AddWithValue("@ModifiedDate", s.ModifiedDate);
-                cmd.Parameters.AddWithValue("@ModifiedBy", s.ModifiedBy);
-                SqlParameter outPutParameter = new SqlParameter();
-                outPutParameter.ParameterName = "@ReturnId";
-                outPutParameter.SqlDbType = System.Data.SqlDbType.Int;
-                outPutParameter.Direction = System.Data.ParameterDirection.Output;
-                cmd.Parameters.Add(outPutParameter);
-
-                
-                cmd.ExecuteScalar();
-               
-                int test = int.Parse(cmd.Parameters["@ReturnId"].Value.ToString());
-
-                return test;
-
-
-
+                return Task.FromResult(-1);
             }
-            
+
+            var dp = new DynamicParameters();
+            dp.Add("@SubjectId", s.SubjectId);
+            dp.Add("@Name", s.Name);
+            dp.Add("@Grade", s.Grade);
+            dp.Add("@Description", s.Description);
+            dp.Add("@SubjectCode", trimmedCode);
+            dp.Add("@SubjectType", string.IsNullOrWhiteSpace(s.SubjectType) ? "Core" : s.SubjectType.Trim());
+            dp.Add("@Status", string.IsNullOrWhiteSpace(s.Status) ? "Active" : s.Status.Trim());
+            dp.Add("@IsDelete", s.IsDelete);
+            dp.Add("@CreatedDate", s.CreatedDate == default ? DateTime.Now : s.CreatedDate);
+            dp.Add("@CreatedBy", s.CreatedBy);
+            dp.Add("@ModifiedDate", DateTime.Now);
+            dp.Add("@ModifiedBy", s.ModifiedBy);
+            dp.Add("@ReturnId", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+            return InsertUpdateAsync("InsertUpdateSubject", dp, outputParamName: "@ReturnId", duplicateKeyReturnValue: -2);
         }
 
+        public Subject? GetSubjectById(int? id)
+            => GetSubjectByIdAsync(id).GetAwaiter().GetResult();
 
-        public Subject GetSubjectById(int? id)
-        {
-            Subject subject = new Subject();
-            using (var connection = dbContext.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("GetSubjectById", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                cmd.Parameters.AddWithValue("@SubjectId", id);
-                SqlDataReader dataReader = cmd.ExecuteReader();
-                while(dataReader.Read())
-                {
-                    subject.SubjectId = Convert.ToInt32(dataReader["SubjectId"]);
-                    subject.Name = Convert.ToString(dataReader["Name"]);
-                    subject.Grade = Convert.ToInt32(dataReader["Grade"]);
-                    subject.Description = Convert.ToString(dataReader["Description"]);
-                    subject.ModifiedBy = Convert.ToInt32(dataReader["ModifiedBy"]);
-
-                }
-            }
-                return (subject);
-        }
+        public Task<Subject?> GetSubjectByIdAsync(int? id)
+            => GetByIdAsync<SubjectDbRecord>("GetSubjectById", "@SubjectId", id);
 
         public int DeleteSubject(int? id)
-        {
-            using (var connection = dbContext.CreateConnection())
-            {
-                var cmd = new SqlCommand("DeleteSubject", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@SubjectId", id);
-                return cmd.ExecuteNonQuery();
-            }
-               
-        }
+            => DeleteSubjectAsync(id).GetAwaiter().GetResult();
 
+        public Task<int> DeleteSubjectAsync(int? id)
+            => DeleteAsync("DeleteSubject", "@SubjectId", id);
 
         public List<Subject> GetSubjectByName()
-        {
-            List<Subject> subjects = new List<Subject>();
-            using (var connection = dbContext.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("GetSubjectByName", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                SqlDataReader dataReader = cmd.ExecuteReader();
-                while (dataReader.Read())
-                {
-                    var subject = new Subject();
-                    {
-                        subject.SubjectId = Convert.ToInt32(dataReader["SubjectId"]);
-                        subject.Name = Convert.ToString(dataReader["Name"]);
-                        subject.Grade = Convert.ToInt32(dataReader["Grade"]);
-                        subject.Description = Convert.ToString(dataReader["Description"]);
-                        subjects.Add(subject);
-                    }
-                }
-                return subjects;
-            }
-        }
+            => GetSubjectByNameAsync().GetAwaiter().GetResult();
+
+        public Task<List<Subject>> GetSubjectByNameAsync()
+            => SelectAllAsync<SubjectDbRecord>("GetSubjectByName");
 
         public List<Subject> GetSubjectNameByClassRoomId(int? id)
-        {
-            List<Subject> subjects = new List<Subject>();
-            using (var connection = dbContext.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("GetSubjectNameByClassRoomId", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@ClassRoomId", id);
-                connection.Open();
-                SqlDataReader dataReader = cmd.ExecuteReader();
-                while (dataReader.Read())
-                {
-                    var subject = new Subject();
-                    {
-                        subject.SubjectId = Convert.ToInt32(dataReader["SubjectId"]);
-                        subject.Name = Convert.ToString(dataReader["Name"]);
-                        subjects.Add(subject);
-                    }
-                }
-                return subjects;
-            }
-        }
+            => GetSubjectNameByClassRoomIdAsync(id).GetAwaiter().GetResult();
+
+        public Task<List<Subject>> GetSubjectNameByClassRoomIdAsync(int? id)
+            => SelectAllAsync<SubjectDbRecord>(
+                "GetSubjectNameByClassRoomId",
+                new { ClassRoomId = id });
     }
 }

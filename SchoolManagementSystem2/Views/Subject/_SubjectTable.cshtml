@@ -1,0 +1,72 @@
+@inject IHttpContextAccessor Accessor
+@using SchoolManagementSystem2.Extensions
+
+@model PagedResult<SchoolManagementSystem2.Models.Subject>
+
+@{
+    if (Model != null)
+    {
+        Model.ControllerName = "Subject";
+        Model.ActionName = "Index";
+    }
+    var roledetails = Accessor?.HttpContext?.Session != null
+        ? Accessor.HttpContext.Session.GetObject<RoleDetail>("Screen" + RoleManagementEnum.Subject.GetHashCode().ToString())
+        : null;
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th scope="col">Subject Code</th>
+            <th scope="col">Name</th>
+            <th scope="col">Grade</th>
+            <th scope="col">Subject Type</th>
+            <th scope="col">Status</th>
+            <th scope="col">Description</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model?.Results != null && Model.Results.Count > 0)
+        {
+            @foreach (var item in Model.Results)
+            {
+                <tr>
+                    <td>@(string.IsNullOrWhiteSpace(item.SubjectCode) ? "-" : item.SubjectCode)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Name)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Grade)</td>
+                    <td>
+                        <span class="badge @(item.SubjectType == "Optional" ? "badge-info" : "badge-primary")">
+                            @(string.IsNullOrWhiteSpace(item.SubjectType) ? "Core" : item.SubjectType)
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge @(item.Status == "Inactive" ? "badge-secondary" : "badge-success")">
+                            @(string.IsNullOrWhiteSpace(item.Status) ? "Active" : item.Status)
+                        </span>
+                    </td>
+                    <td>@Html.DisplayFor(modelItem => item.Description)</td>
+                    <td>
+                        <a asp-action="Create" title="Edit" asp-route-id="@item.SubjectId" style="@(roledetails != null && !roledetails.IsEdit ? "display:none;" : "display:inline-block;")">
+                            <i class="fas fa-edit"></i>
+                        </a><span style="@(roledetails == null || (roledetails != null && roledetails.IsDelete && roledetails.IsEdit) ? "display:inline-block;" : "display:none;")"> |</span>
+                        <a asp-action="Delete" title="Delete" asp-route-id="@item.SubjectId" onclick="return confirm('Are sure wants to delete?');" style="@(roledetails != null && !roledetails.IsDelete ? "display:none;" : "display:inline-block;")">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="7" class="text-center text-muted py-3">No subjects found.</td>
+            </tr>
+        }
+    </tbody>
+</table>
+<div class="row">
+    <div class="col-sm-12">
+        @await Html.PartialAsync("~/Views/Shared/_Pagination.cshtml", Model)
+    </div>
+</div>

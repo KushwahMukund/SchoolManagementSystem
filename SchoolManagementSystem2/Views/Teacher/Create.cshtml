@@ -1,105 +1,285 @@
 @model SchoolManagementSystem2.Models.Teacher
 
+<style>
+    .select2-container--default .select2-selection--single {
+        height: calc(2.25rem + 2px);
+        padding: 0.375rem 0.75rem;
+        border: 1px solid #ced4da;
+        border-radius: 0.25rem;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 1.5;
+        padding-left: 0;
+        color: #495057;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: calc(2.25rem + 2px);
+        right: 6px;
+    }
+</style>
 
 <div class="content-wrapper pt-4 px-4">
-
     <section class="content">
         <div class="container-fluid">
             <div class="row g-4">
-
-                <div class="col-sm-12 col-xl-6">
+                <div class="col-sm-12 col-xl-10">
                     @if (TempData["MessageCode"] != null)
                     {
                         @await Html.PartialAsync("~/Views/Shared/_MessagePartial.cshtml")
                     }
 
                     <div class="card card-primary rounded h-100 p-4">
-
-                        <form asp-action="Create">
-                            @Html.HiddenFor(model =>model.TeacherId)
+                        <form asp-action="Create" method="post">
+                            @Html.HiddenFor(model => model.TeacherId)
                             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
-                            <div class="form-group">
-                                <label asp-for="Name" class="control-label"></label>
-                                <input asp-for="Name" class="form-control" />
-
-                                <span asp-validation-for="Name" class="text-danger"></span>
-                            </div>
-                            <div class="form-group">
-
-                                <label asp-for="Email" class="control-label"></label>
-                                <input type="email" asp-for="Email" class="form-control" />
-                                <span asp-validation-for="Email" class="text-danger"></span>
-                            </div>
-                            <div class="form-group">
-                                <label asp-for="Password" class="control-label"></label>
-                                <input type="password" asp-for="Password" class="form-control" value="@ViewBag.Password" />
-                                <span asp-validation-for="Password" class="text-danger"></span>
-                            </div>
-                            <div class="form-group">
-                                <label asp-for="ComfermPassword" class="control-label"></label>
-                                <input type="Password" asp-for="ComfermPassword" class="form-control" value="@ViewBag.ConfirmPassword" />
-                                <span asp-validation-for="ComfermPassword" class="text-danger"></span>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label asp-for="DateOfBirth" class="control-label"></label>
-                                <input type="text" asp-for="DateOfBirth" class="form-control" id="datepicker" autocomplete="off" />
-                                <span asp-validation-for="DateOfBirth" class="text-danger"></span>
-                            </div>
-                            <div class="form-group">
-                                <label class="control-label">Gender</label><br />
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" asp-for="Sex" value="Male" id="genderMale" />
-                                    <label class="form-check-label" for="genderMale">Male</label>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="EmployeeId" class="control-label"></label>
+                                        <input asp-for="EmployeeId" class="form-control" placeholder="e.g. EMP001" />
+                                        <span asp-validation-for="EmployeeId" class="text-danger"></span>
+                                    </div>
                                 </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" asp-for="Sex" value="FeMale" id="genderFemale" />
-                                    <label class="form-check-label" for="genderFemale">FeMale</label>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="Name" class="control-label"></label>
+                                        <input asp-for="Name" class="form-control" />
+                                        <span asp-validation-for="Name" class="text-danger"></span>
+                                    </div>
                                 </div>
-                                <span asp-validation-for="Sex" class="text-danger d-block"></span>
                             </div>
 
-                            <div class="form-group">
-                                <label asp-for="Image" class="control-label">Image</label>
-                                <input asp-for="Image" type="file" class="form-control" accept="image/*" id="formFile" style="height: auto;">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="Email" class="control-label"></label>
+                                        <input type="email" asp-for="Email" class="form-control" />
+                                        <span asp-validation-for="Email" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="Phone" class="control-label"></label>
+                                        <input asp-for="Phone" class="form-control" />
+                                        <span asp-validation-for="Phone" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="Password" class="control-label">
+                                            Password
+                                            @if (Model.TeacherId <= 0)
+                                            {
+                                                <span class="text-danger">*</span>
+                                            }
+                                            else
+                                            {
+                                                <small class="text-muted">(leave blank to keep current)</small>
+                                            }
+                                        </label>
+                                        @if (Model.TeacherId <= 0)
+                                        {
+                                            <input type="password" asp-for="Password" class="form-control" value="" data-val="true" data-val-required="Please enter Password" />
+                                        }
+                                        else
+                                        {
+                                            <input type="password" asp-for="Password" class="form-control" value="" />
+                                        }
+                                        <span asp-validation-for="Password" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="ConfirmPassword" class="control-label">
+                                            Confirm Password
+                                            @if (Model.TeacherId <= 0)
+                                            {
+                                                <span class="text-danger">*</span>
+                                            }
+                                        </label>
+                                        @if (Model.TeacherId <= 0)
+                                        {
+                                            <input type="password" asp-for="ConfirmPassword" class="form-control" value="" data-val="true" data-val-required="Please enter Confirm Password" />
+                                        }
+                                        else
+                                        {
+                                            <input type="password" asp-for="ConfirmPassword" class="form-control" value="" />
+                                        }
+                                        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="DateOfBirth" class="control-label"></label>
+                                        <input type="text" asp-for="DateOfBirth" class="form-control" id="datepicker" autocomplete="off" />
+                                        <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="Sex" class="control-label">Gender</label>
+                                        <select asp-for="Sex" class="form-control">
+                                            <option value="">-- Select Gender --</option>
+                                            @foreach (var gender in Teacher.GenderOptions)
+                                            {
+                                                <option value="@gender">@gender</option>
+                                            }
+                                        </select>
+                                        <span asp-validation-for="Sex" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="Designation" class="control-label"></label>
+                                        <select asp-for="Designation" class="form-control">
+                                            <option value="">-- Select Designation --</option>
+                                            @foreach (var designation in Teacher.DesignationOptions)
+                                            {
+                                                <option value="@designation">@designation</option>
+                                            }
+                                        </select>
+                                        <span asp-validation-for="Designation" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="Specialization" class="control-label"></label>
+                                        <select asp-for="Specialization" id="Specialization" class="form-control" style="width: 100%;">
+                                            <option value="">-- Select Specialization --</option>
+                                            @if (Model.Subjects != null)
+                                            {
+                                                @foreach (var subject in Model.Subjects.Where(s => !string.IsNullOrWhiteSpace(s.Name)))
+                                                {
+                                                    var label = string.IsNullOrWhiteSpace(subject.SubjectCode)
+                                                        ? subject.Name
+                                                        : $"{subject.Name} ({subject.SubjectCode})";
+                                                    <option value="@subject.Name">@label</option>
+                                                }
+                                            }
+                                            @if (!string.IsNullOrWhiteSpace(Model.Specialization) &&
+                                                 (Model.Subjects == null || !Model.Subjects.Any(s => string.Equals(s.Name, Model.Specialization, StringComparison.OrdinalIgnoreCase))))
+                                            {
+                                                <option value="@Model.Specialization" selected>@Model.Specialization</option>
+                                            }
+                                        </select>
+                                        <span asp-validation-for="Specialization" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="Qualification" class="control-label"></label>
+                                        <input asp-for="Qualification" class="form-control" placeholder="e.g. M.Sc, B.Ed" />
+                                        <span asp-validation-for="Qualification" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="EmploymentType" class="control-label">Employment Type <span class="text-danger">*</span></label>
+                                        <select asp-for="EmploymentType" class="form-control">
+                                            <option value="">-- Select Employment Type --</option>
+                                            @foreach (var employmentType in Teacher.EmploymentTypeOptions)
+                                            {
+                                                <option value="@employmentType">@employmentType</option>
+                                            }
+                                        </select>
+                                        <span asp-validation-for="EmploymentType" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="Status" class="control-label"></label>
+                                        <select asp-for="Status" class="form-control">
+                                            <option value="">-- Select Status --</option>
+                                            @foreach (var status in Teacher.StatusOptions)
+                                            {
+                                                <option value="@status">@status</option>
+                                            }
+                                        </select>
+                                        <span asp-validation-for="Status" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="EmergencyContact" class="control-label"></label>
+                                        <input asp-for="EmergencyContact" class="form-control" />
+                                        <span asp-validation-for="EmergencyContact" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="BloodGroup" class="control-label"></label>
+                                        <select asp-for="BloodGroup" class="form-control">
+                                            <option value="">-- Select Blood Group --</option>
+                                            @foreach (var bloodGroup in Teacher.BloodGroupOptions)
+                                            {
+                                                <option value="@bloodGroup">@bloodGroup</option>
+                                            }
+                                        </select>
+                                        <span asp-validation-for="BloodGroup" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="Image" class="control-label">Image</label>
+                                        <input asp-for="Image" type="file" class="form-control" accept="image/*" id="formFile" style="height: auto;">
+                                        @if (Model.TeacherId > 0 && !string.IsNullOrWhiteSpace(Model.Image))
+                                        {
+                                            <small class="text-muted d-block mt-1">Current image: @Model.Image</small>
+                                        }
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="form-group">
                                 <label asp-for="Address" class="control-label"></label>
-                                <textarea asp-for="Address" class="form-control"></textarea>
+                                <textarea asp-for="Address" class="form-control" rows="2"></textarea>
                                 <span asp-validation-for="Address" class="text-danger"></span>
                             </div>
-                            <div class="form-group">
-                                <label asp-for="Phone" class="control-label"></label>
-                                <input asp-for="Phone" class="form-control" />
-                                <span asp-validation-for="Phone" class="text-danger"></span>
-                            </div>
-
 
                             <div class="form-group">
                                 <br />
                                 <input type="submit" value="Save" class="btn btn-primary" />
                                 <button type="button" onclick="location.href='@Url.Action("Index", "Teacher")'" class="btn btn-primary mb-2" style="float:right;">Back</button>
                             </div>
-
                         </form>
-
                     </div>
-
                 </div>
-
-
             </div>
         </div>
     </section>
-
 </div>
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
     <script>
         $(document).ready(function () {
+            $('#Specialization').select2({
+                placeholder: '-- Select Specialization --',
+                allowClear: true,
+                width: '100%'
+            });
+
             $('#datepicker').daterangepicker({
                 singleDatePicker: true,
                 showDropdowns: true,
@@ -113,7 +293,7 @@
             var val = $('#datepicker').val();
             if (val) {
                 var date = moment(val);
-                if (date.isValid() && date.year() > 1900) {
+                if (date.isValid() && date.year() > 1) {
                     var formattedVal = date.format('YYYY-MM-DD');
                     $('#datepicker').val(formattedVal);
                     $('#datepicker').data('daterangepicker').setStartDate(date);
@@ -137,32 +317,3 @@
         });
     </script>
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

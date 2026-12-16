@@ -1,31 +1,41 @@
 ﻿@model SchoolManagementSystem2.Models.PagedResultBase
-<div class="container-fluid pt-4 px-4">
-    <div class="row g-4">
-        <div class="col-sm-12 col-xl-6">
-            &nbsp;
-        </div>
-        <div class="col-sm-12 col-xl-6">
-            <div class="rounded h-100 p-4">
-                <div class="btn-toolbar" role="toolbar" style="justify-content:flex-end">
 
-                    @for (var i = 1; i <= Model.TotalPages; i++)
-                    {
-                        @if (Model.CurrentPage == i)
-                        {
-                            <div class="btn-group me-2" role="group" aria-label="Second group" >
-                                <a class="btn btn-primary" style="margin-right: 2px">@i</a>
-                            </div>
-                        }
-                        else
-                        {
-                            <div class="btn-group me-2" role="group" aria-label="Second group">
-                                <a href="@Url.Action(Model.ActionName, Model.ControllerName, new {pageNo = i})" class="btn btn-primary">@i</a>
-                            </div>
-                        }
-                    }
+@if (Model != null && Model.TotalPages > 1)
+{
+    var controllerName = !string.IsNullOrWhiteSpace(Model.ControllerName)
+        ? Model.ControllerName
+        : ViewContext.RouteData.Values["controller"]?.ToString() ?? "Teacher";
 
+    var actionName = !string.IsNullOrWhiteSpace(Model.ActionName)
+        ? Model.ActionName
+        : ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
+
+    <div class="container-fluid pt-4 px-4">
+        <div class="row g-4">
+            <div class="col-sm-12 col-xl-6">
+                <span class="text-muted">Page @Model.CurrentPage of @Model.TotalPages (@Model.TotalRecords Total Records)</span>
+            </div>
+            <div class="col-sm-12 col-xl-6">
+                <div class="rounded h-100 p-2">
+                    <div class="btn-toolbar" role="toolbar" style="justify-content:flex-end">
+                        @for (var i = 1; i <= Model.TotalPages; i++)
+                        {
+                            @if (Model.CurrentPage == i)
+                            {
+                                <div class="btn-group me-2" role="group">
+                                    <span class="btn btn-primary active" style="margin-right: 2px">@i</span>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="btn-group me-2" role="group">
+                                    <a href="@Url.Action(actionName, controllerName, new { pageNo = i })" class="btn btn-outline-primary" style="margin-right: 2px">@i</a>
+                                </div>
+                            }
+                        }
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
+}

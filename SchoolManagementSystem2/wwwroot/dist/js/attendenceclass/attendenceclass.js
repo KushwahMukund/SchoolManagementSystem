@@ -1,22 +1,36 @@
 $(document).ready(function () {
-   
+    function getAntiForgeryToken() {
+        return $('#SaveAttendence input[name="__RequestVerificationToken"]').val()
+            || $('input[name="__RequestVerificationToken"]').first().val()
+            || '';
+    }
+
     $("#ClassRoomId").change(function () {
+        var classRoomId = this.value;
+        if (!classRoomId || classRoomId === "0") {
+            $("#divAttendance").html('');
+            return;
+        }
+
+        var token = getAntiForgeryToken();
         $.ajax({
             url: '/Attendence/GetStudentDetail',
-            data: { classRoomId: this.value },
             type: "POST",
+            headers: token ? { 'RequestVerificationToken': token } : {},
+            data: {
+                __RequestVerificationToken: token,
+                classRoomId: classRoomId
+            },
             success: function (data) {
                 $("#divAttendance").html(data);
             },
-            error: function (error) {
-                console.log(`Error ${error}`);
+            error: function () {
+                $("#MessagePartial").html('<div class="alert alert-danger" role="alert">Unable to load students for the selected class room.</div>');
             }
         });
-
     });
 
     $("#saveButton").click(function () {
-
         var classroomId = $('#ClassRoomId').val();
 
         if (!classroomId || classroomId === "0" || classroomId === "") {
@@ -24,44 +38,39 @@ $(document).ready(function () {
             return;
         }
 
-        var totalStudent = $('#studentAttendence>tbody>tr').length;
-        if (totalStudent === 0) {
+        var studentRecordArray = [];
+        $('#studentAttendence > tbody > tr').each(function () {
+            var $cells = $(this).find('td');
+            if ($cells.length < 3) return;
+
+            var studentId = parseInt($cells.eq(0).text().trim(), 10);
+            var status = $cells.eq(2).find('input').prop('checked');
+            if (!isNaN(studentId) && studentId > 0) {
+                studentRecordArray.push({ StudentId: studentId, Status: Boolean(status) });
+            }
+        });
+
+        if (studentRecordArray.length === 0) {
             $("#MessagePartial").html('<div class="alert alert-danger" role="alert">No student records found to save attendance.</div>');
             return;
         }
 
-        var studentRecordArray = new Array();
-        var studentObject = new Object();
-
-        for (var i = 0; i < totalStudent; i++) {
-            var studentId = $("#studentAttendence").find("tbody").find("tr:eq(" + i + ")").find("td:eq(" + 0 + ")").html();
-            var status = $("#studentAttendence").find("tbody").find("tr:eq(" + i + ")").find("td:eq(" + 2 + ")").find("input").prop("checked");
-            studentRecordArray.push({ StudentId: studentId, Status: status });
-
-        }
-        if (studentRecordArray.length == 0) {
-            $("#MessagePartial").html('<div class="alert alert-danger" role="alert">No student records found to save attendance.</div>');
-        }
-        else {
-            $.ajax({
-                url: '/Attendence/Insert',
-                data: {
-                    classRoomId: classroomId,
-                    students: JSON.stringify(studentRecordArray)
-                },
-                type: "POST",
-                success: function (data) {
-                    $("#MessagePartial").html(data);
-                },
-                error: function (error) {
-                    console.log(`Error ${error}`);
-                }
-            });
-        }
+        var token = getAntiForgeryToken();
+        $.ajax({
+            url: '/Attendence/Insert',
+            type: "POST",
+            headers: token ? { 'RequestVerificationToken': token } : {},
+            data: {
+                __RequestVerificationToken: token,
+                classRoomId: classroomId,
+                students: JSON.stringify(studentRecordArray)
+            },
+            success: function (data) {
+                $("#MessagePartial").html(data);
+            },
+            error: function () {
+                $("#MessagePartial").html('<div class="alert alert-danger" role="alert">Failed to save student attendance. Please refresh and try again.</div>');
+            }
+        });
     });
-
-
-
 });
-
-

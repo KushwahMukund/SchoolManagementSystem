@@ -2,9 +2,9 @@
 
 namespace SchoolManagementSystem2.Repository
 {
-    public interface IAttendenceRepository
+    public interface IAttendenceRepository : IGenericRepository<Attendence>
     {
         int InsertUpdateAttendence(Attendence A);
-        
+        Task<int> InsertUpdateAttendenceAsync(Attendence A);
     }
 }

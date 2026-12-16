@@ -2,92 +2,50 @@
 @inject IHttpContextAccessor Accessor
 @using SchoolManagementSystem2.Extensions
 
-
 @{
-    Model.ControllerName = "Issue";
-    Model.ActionName = "Index";
-    var roledetails = Accessor.HttpContext.Session.GetObject<RoleDetail>("Screen" + RoleManagementEnum.Issue.GetHashCode().ToString());
-
+    var roledetails = Accessor?.HttpContext?.Session != null
+        ? Accessor.HttpContext.Session.GetObject<RoleDetail>("Screen" + RoleManagementEnum.Issue.GetHashCode().ToString())
+        : null;
 }
 
-
 <div class="content-wrapper pt-4 px-4">
-    <div class="row">
-        <div class="col-sm-12">
-            <button type="button" style="@(roledetails!=null  && !roledetails.IsAdd ? "display:none;":"display:block;float:Right;")" onclick="location.href='@Url.Action("Create", "Issue")'" class="btn btn-primary mb-2">Add Issue</button>
-            <form method="post" asp-controller="Issue" asp-action="Export">
-                <input type="submit" value="Excel Export" class="btn btn-primary mb-2" style="float:left;" />
-            </form>
+    <div class="row mb-2 align-items-center">
+        <div class="col-sm-12 d-flex flex-wrap align-items-center justify-content-between">
+            <div class="d-flex flex-wrap align-items-center">
+                <form method="post" asp-controller="Issue" asp-action="Export" class="mr-2 mb-2">
+                    <input type="submit" value="Excel Export" class="btn btn-primary" />
+                </form>
+                <div class="input-group mb-2" style="width: 280px;">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    </div>
+                    <input type="search"
+                           id="issueSearchInput"
+                           name="search"
+                           value="@ViewBag.SearchTerm"
+                           class="form-control live-search-input"
+                           data-search-url="@Url.Action("Search", "Issue")"
+                           data-target="#issueTableContainer"
+                           data-colspan="4"
+                           data-empty-message="No issues found."
+                           placeholder="Search issue..."
+                           aria-label="Search issues"
+                           autocomplete="off" />
+                </div>
+            </div>
+            <button type="button"
+                    onclick="location.href='@Url.Action("Create", "Issue")'"
+                    class="btn btn-primary mb-2"
+                    style="@(roledetails != null && !roledetails.IsAdd ? "display:none;" : "")">
+                Add Issue
+            </button>
         </div>
     </div>
 
-
     <div class="row g-4">
-
         <div class="col-sm-12 col-xl-12">
-            <div class="card card-body rounded h-100 p-4">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th scope="col">
-                                Name
-                            </th>
-                            <th scope="col">
-                                Type
-                            </th>
-                            <th scope="col">
-                                Resolve
-                            </th>
-
-                            <th >
-                                Action
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in Model.Results)
-                        {
-                            <tr>
-
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Name)
-                                </td>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Type)
-                                </td>
-                                <td>
-                                    @if(item.IsResolved==true)
-                                    {
-                                        <p>Yes</p>
-                                    }
-                                    else
-                                    {
-                                        <p>No</p>
-                                    }
-                                </td>
-
-
-
-                                <td >
-                                    <a asp-action="Create" title="Edit" asp-route-id="@item.IssueId" style="@(roledetails!=null  && !roledetails.IsEdit ? "display:none;":"display:inline-block;")">
-                                        <i class="fas fa-edit"></i>
-                                    </a> <span style="@(roledetails == null || (roledetails != null  && roledetails.IsDelete && roledetails.IsEdit) ? "display:inline-block;":"display:none;")"> |</span>
-                                    <a asp-action="Delete" title="Delete" asp-route-id="@item.IssueId" new { onclick="return confirm('Are sure wants to delete?');"  style="@(roledetails!=null  && !roledetails.IsDelete ? "display:none;":"display:inline-block;")">
-                                        <i class="fas fa-trash"></i>
-                                    </a>
-
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-                <div class="row">
-                    <div class="col-sm-12">
-
-                        @Html.Partial("~/Views/Shared/_Pagination.cshtml", Model)
-
-                    </div>
-                </div>
+            <div class="card card-body rounded h-100 p-4 live-search-container" id="issueTableContainer">
+                @await Html.PartialAsync("_IssueTable", Model)
             </div>
         </div>
     </div>

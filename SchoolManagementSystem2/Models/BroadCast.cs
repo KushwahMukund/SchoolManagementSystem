@@ -16,12 +16,14 @@ namespace SchoolManagementSystem2.Models
         public int Priority { get; set; }
 
         [Required(ErrorMessage = "Please select Start Date")]
-        public DateTime StartDate { get; set; } 
+        [DataType(DataType.Date)]
+        public DateTime StartDate { get; set; } = DateTime.Today;
 
         [Required(ErrorMessage = "Please select End Date")]
-        public DateTime EndDate { get; set; }
+        [DataType(DataType.Date)]
+        public DateTime EndDate { get; set; } = DateTime.Today;
 
-        public string CompleteTime { get; set; }
+        public string? CompleteTime { get; set; }
         public string MessageStartDate
         {
             get
@@ -40,7 +42,9 @@ namespace SchoolManagementSystem2.Models
         {
             get
             {
-                return Convert.ToString(Enum.Parse(typeof(BroadCastPriorityTypeEnum), Convert.ToString(Priority)));
+                return Enum.IsDefined(typeof(BroadCastPriorityTypeEnum), Priority)
+                    ? ((BroadCastPriorityTypeEnum)Priority).ToString()
+                    : Priority.ToString();
             }
         }
         public bool IsDelete { get; set; }

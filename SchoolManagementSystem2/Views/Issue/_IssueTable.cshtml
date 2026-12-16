@@ -1,0 +1,66 @@
+@model PagedResult<SchoolManagementSystem2.Models.Issue>
+@inject IHttpContextAccessor Accessor
+@using SchoolManagementSystem2.Extensions
+
+@{
+    if (Model != null)
+    {
+        Model.ControllerName = "Issue";
+        Model.ActionName = "Index";
+    }
+    var roledetails = Accessor?.HttpContext?.Session != null
+        ? Accessor.HttpContext.Session.GetObject<RoleDetail>("Screen" + RoleManagementEnum.Issue.GetHashCode().ToString())
+        : null;
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Type</th>
+            <th scope="col">Resolve</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model?.Results != null && Model.Results.Count > 0)
+        {
+            @foreach (var item in Model.Results)
+            {
+                <tr>
+                    <td>@Html.DisplayFor(modelItem => item.Name)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Type)</td>
+                    <td>
+                        @if (item.IsResolved == true)
+                        {
+                            <p>Yes</p>
+                        }
+                        else
+                        {
+                            <p>No</p>
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="Create" title="Edit" asp-route-id="@item.IssueId" style="@(roledetails != null && !roledetails.IsEdit ? "display:none;" : "display:inline-block;")">
+                            <i class="fas fa-edit"></i>
+                        </a><span style="@(roledetails == null || (roledetails != null && roledetails.IsDelete && roledetails.IsEdit) ? "display:inline-block;" : "display:none;")"> |</span>
+                        <a asp-action="Delete" title="Delete" asp-route-id="@item.IssueId" onclick="return confirm('Are sure wants to delete?');" style="@(roledetails != null && !roledetails.IsDelete ? "display:none;" : "display:inline-block;")">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="4" class="text-center text-muted py-3">No issues found.</td>
+            </tr>
+        }
+    </tbody>
+</table>
+<div class="row">
+    <div class="col-sm-12">
+        @await Html.PartialAsync("~/Views/Shared/_Pagination.cshtml", Model)
+    </div>
+</div>

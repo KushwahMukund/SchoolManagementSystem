@@ -1,173 +1,117 @@
-﻿
-using SchoolManagementSystem2.Extensions;
+﻿using AutoMapper;
+using Dapper;
 using SchoolManagementSystem2.DataContext;
+using SchoolManagementSystem2.Mappings;
 using SchoolManagementSystem2.Models;
 using System.Data;
-using System.Data.SqlClient;
-
-
-
-
 
 namespace SchoolManagementSystem2.Repository
 {
-    public class BroadCastRepository: IBroadCastRepository
+    public class BroadCastRepository : GenericRepository<BroadCast>, IBroadCastRepository
     {
-        private readonly DbContext _dbContext;
-        public BroadCastRepository(DbContext dbContext)
+        public BroadCastRepository(DbContext dbContext, IMapper? mapper = null)
+            : base(dbContext, mapper)
         {
-            _dbContext = dbContext;
         }
-
-
-         public PagedResult<BroadCast> GetBroadCastList(int pageNo, int PageSize)
-        {
-            List<BroadCast> broadCasts = new List<BroadCast>();   
-            using (var connection = _dbContext.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("GetBroadCastList", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-
-                cmd.Parameters.AddWithValue("@PageNumber", pageNo);
-                cmd.Parameters.AddWithValue("@RowsOfPage", PageSize);
-                SqlParameter ReturnDuplicate = new SqlParameter();
-                ReturnDuplicate.ParameterName = "@TotalRecords";
-                ReturnDuplicate.SqlDbType = System.Data.SqlDbType.Int;
-                ReturnDuplicate.Direction = System.Data.ParameterDirection.Output;
-                cmd.Parameters.Add(ReturnDuplicate);
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = cmd;
-                connection.Open();
-                DataSet ds = new DataSet();
-                da.Fill(ds, "ds");
-                connection.Close();
-                for (int i = 0; i < ds.Tables[0].Rows.Count; i++)
-                {
-                    var broadCast = new BroadCast();
-                    {
-                        broadCast.BroadCastId = Convert.ToInt32(ds.Tables[0].Rows[i]["BroadCastId"]);
-                        broadCast.Message = Convert.ToString(ds.Tables[0].Rows[i]["Message"]);
-                        broadCast.IsTeacher = Convert.ToBoolean(ds.Tables[0].Rows[i]["IsTeacher"]);
-                        broadCast.IsStudent = Convert.ToBoolean(ds.Tables[0].Rows[i]["IsStudent"]);
-                        broadCast.Priority = Convert.ToInt32(ds.Tables[0].Rows[i]["Priority"]);
-                        broadCast.StartDate = Convert.ToDateTime(ds.Tables[0].Rows[i]["StartDate"]);
-                        broadCast.EndDate = Convert.ToDateTime(ds.Tables[0].Rows[i]["EndDate"]);
-                        broadCasts.Add(broadCast);
-                    }
-                }
-                int TotalRecords = int.Parse(cmd.Parameters["@TotalRecords"].Value.ToString());
-                return broadCasts.GetPaged<BroadCast>(TotalRecords, pageNo, PageSize, "");
-            }
-            
-        }
-
-
-
-
-
-
-
-        public List<BroadCast> GetBroadCastMessage()
-        {
-            List<BroadCast> broadCasts = new List<BroadCast>();
-            using (var connection = _dbContext.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("GetBroadCastMessage", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                SqlDataReader dataReader = cmd.ExecuteReader();
-                while (dataReader.Read())
-                {
-                    var broadCast = new BroadCast();
-                    {
-                        broadCast.BroadCastId = Convert.ToInt32(dataReader["BroadCastId"]);
-                        broadCast.Message = Convert.ToString(dataReader["Message"]);
-                        broadCast.IsTeacher = Convert.ToBoolean(dataReader["IsTeacher"]);
-                        broadCast.IsStudent = Convert.ToBoolean(dataReader["IsStudent"]);
-                        broadCast.Priority = Convert.ToInt32(dataReader["Priority"]);
-                        broadCast.StartDate = Convert.ToDateTime(dataReader["StartDate"]);
-                        broadCast.EndDate = Convert.ToDateTime(dataReader["EndDate"]);
-                        broadCast.CompleteTime = Convert.ToString(dataReader["CompleteTime"]);
-                        broadCasts.Add(broadCast);
-                    }
-                }
-                return broadCasts;
-            }
-        }
-
-
-
-
-
-
-
 
         public int InsertUpdateBroadCast(BroadCast Bc)
-        {
-            using (var connection = _dbContext.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("InsertBroadCast", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                cmd.Parameters.AddWithValue("@BROADCASTID", Bc.BroadCastId);
-                cmd.Parameters.AddWithValue("@Message", Bc.Message);
-                cmd.Parameters.AddWithValue("@ISTEACHER",Bc.IsTeacher);
-                cmd.Parameters.AddWithValue("@ISSTUDENT", Bc.IsStudent);
-                cmd.Parameters.AddWithValue("@PRIORITY", Bc.Priority);
-                cmd.Parameters.AddWithValue("@STARTDATE", Bc.StartDate);
-                cmd.Parameters.AddWithValue("@ENDDATE", Bc.EndDate);
-                cmd.Parameters.AddWithValue("@UserId", Bc.CreatedBy);
-                SqlParameter outPutParameter = new SqlParameter();
-                outPutParameter.ParameterName = "@RETURNID";
-                outPutParameter.SqlDbType = System.Data.SqlDbType.Int;
-                outPutParameter.Direction = System.Data.ParameterDirection.Output;
-                cmd.Parameters.Add(outPutParameter);
-                cmd.ExecuteScalar();
-                int test = int.Parse(cmd.Parameters["@RETURNID"].Value.ToString());
-                return test;
-            }
+            => InsertUpdateBroadCastAsync(Bc).GetAwaiter().GetResult();
 
+        public Task<int> InsertUpdateBroadCastAsync(BroadCast Bc)
+        {
+            var dp = new DynamicParameters();
+            dp.Add("@BroadCastId", Bc.BroadCastId);
+            dp.Add("@Message", Bc.Message);
+            dp.Add("@IsTeacher", Bc.IsTeacher);
+            dp.Add("@IsStudent", Bc.IsStudent);
+            dp.Add("@Priority", Bc.Priority);
+            dp.Add("@StartDate", Bc.StartDate == default ? DateTime.Today : Bc.StartDate);
+            dp.Add("@EndDate", Bc.EndDate == default ? DateTime.Today : Bc.EndDate);
+            dp.Add("@UserId", Bc.ModifiedBy != 0 ? Bc.ModifiedBy : Bc.CreatedBy);
+            dp.Add("@ReturnId", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+            return InsertUpdateAsync("InsertBroadCast", dp, outputParamName: "@ReturnId");
         }
 
-        public BroadCast GetBroadById(int? id)
+        public List<BroadCast> GetBroadCastMessage()
+            => GetBroadCastMessageAsync().GetAwaiter().GetResult();
+
+        public Task<List<BroadCast>> GetBroadCastMessageAsync()
+            => SelectAllAsync<BroadCastDbRecord>("GetBroadCastMessage", suppressErrors: true);
+
+        public PagedResult<BroadCast> GetBroadCastList(int pageNo, int PageSize)
+            => GetBroadCastListAsync(pageNo, PageSize).GetAwaiter().GetResult();
+
+        public PagedResult<BroadCast> GetBroadCastList(int pageNo, int pageSize, string? searchTerm)
+            => GetBroadCastListAsync(pageNo, pageSize, searchTerm).GetAwaiter().GetResult();
+
+        public Task<PagedResult<BroadCast>> GetBroadCastListAsync(int pageNo, int pageSize, string? searchTerm)
         {
-            BroadCast broadCast = new BroadCast();
-            using (var connection = _dbContext.CreateConnection())
+            if (string.IsNullOrWhiteSpace(searchTerm))
             {
-                SqlCommand cmd = new SqlCommand("GetBroadById", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                cmd.Parameters.AddWithValue("@BROADCASTID", id);
-                SqlDataReader dataReader = cmd.ExecuteReader();
-                while (dataReader.Read())
-                {
-                    broadCast.BroadCastId = Convert.ToInt32(dataReader["BroadCastId"]);
-                    broadCast.Message = Convert.ToString(dataReader["Message"]);
-                    broadCast.IsTeacher = Convert.ToBoolean(dataReader["IsTeacher"]);
-                    broadCast.IsStudent = Convert.ToBoolean(dataReader["IsStudent"]);
-                    broadCast.Priority = Convert.ToInt32(dataReader["Priority"]);
-                    broadCast.StartDate = Convert.ToDateTime(dataReader["StartDate"]);
-                    broadCast.EndDate = Convert.ToDateTime(dataReader["EndDate"]);
-                    broadCast.ModifiedBy = Convert.ToInt32(dataReader["ModifiedBy"]);
-                }
-                return broadCast;
+                return GetBroadCastListAsync(pageNo, pageSize);
             }
+
+            const string countSql = @"
+                SELECT COUNT(*)
+                FROM tblBroadCast
+                WHERE ISNULL(IsDelete, 0) = 0
+                  AND (
+                      Message LIKE @Search ESCAPE '\'
+                      OR CASE Priority
+                          WHEN 1 THEN 'High'
+                          WHEN 2 THEN 'Medium'
+                          WHEN 3 THEN 'Low'
+                          ELSE CAST(Priority AS NVARCHAR(20))
+                      END LIKE @Search ESCAPE '\'
+                  );";
+
+            const string dataSql = @"
+                WITH FilteredBroadCasts AS (
+                    SELECT
+                        ROW_NUMBER() OVER (ORDER BY BroadCastId DESC) AS RowNumber,
+                        BroadCastId, Message, IsTeacher, IsStudent, Priority, StartDate, EndDate
+                    FROM tblBroadCast
+                    WHERE ISNULL(IsDelete, 0) = 0
+                      AND (
+                          Message LIKE @Search ESCAPE '\'
+                          OR CASE Priority
+                              WHEN 1 THEN 'High'
+                              WHEN 2 THEN 'Medium'
+                              WHEN 3 THEN 'Low'
+                              ELSE CAST(Priority AS NVARCHAR(20))
+                          END LIKE @Search ESCAPE '\'
+                      )
+                )
+                SELECT BroadCastId, Message, IsTeacher, IsStudent, Priority, StartDate, EndDate
+                FROM FilteredBroadCasts
+                WHERE RowNumber BETWEEN ((@PageNumber - 1) * @RowsOfPage + 1) AND (@PageNumber * @RowsOfPage)
+                ORDER BY RowNumber;";
+
+            return SearchPagedAsync<BroadCastDbRecord>(countSql, dataSql, searchTerm, pageNo, pageSize, "BroadCast");
+        }
+
+        public Task<PagedResult<BroadCast>> GetBroadCastListAsync(int pageNo, int pageSize)
+            => GetPagedListAsync<BroadCastDbRecord>("GetBroadCastList", pageNo, pageSize, "BroadCast");
+
+        public BroadCast? GetBroadById(int? id)
+            => GetBroadByIdAsync(id).GetAwaiter().GetResult();
+
+        public async Task<BroadCast?> GetBroadByIdAsync(int? id)
+        {
+            var bc = await GetByIdAsync<BroadCastDbRecord>("GetBroadById", "@BroadCastId", id);
+            if (bc != null)
+            {
+                if (bc.StartDate == default) bc.StartDate = DateTime.Today;
+                if (bc.EndDate == default) bc.EndDate = DateTime.Today;
+            }
+            return bc;
         }
 
         public int DeleteBroadCast(int? id)
-        {
-            using (var connection = _dbContext.CreateConnection())
-            {
-                var cmd = new SqlCommand("DeleteBroadCast", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@BroadCastId", id);
-                return cmd.ExecuteNonQuery();
-            }
+            => DeleteBroadCastAsync(id).GetAwaiter().GetResult();
 
-        }
-
-
+        public Task<int> DeleteBroadCastAsync(int? id)
+            => DeleteAsync("DeleteBroadCast", "@BroadCastId", id);
     }
 }

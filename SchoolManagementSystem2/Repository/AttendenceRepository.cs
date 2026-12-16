@@ -1,38 +1,27 @@
-﻿using SchoolManagementSystem2.DataContext;
+﻿using AutoMapper;
+using SchoolManagementSystem2.DataContext;
 using SchoolManagementSystem2.Models;
-using System.Data;
-using System.Data.SqlClient;
 
 namespace SchoolManagementSystem2.Repository
 {
-    public class AttendenceRepository:IAttendenceRepository
+    public class AttendenceRepository : GenericRepository<Attendence>, IAttendenceRepository
     {
-        private readonly DbContext dbContext;
-        
-        public AttendenceRepository(DbContext context)
+        public AttendenceRepository(DbContext dbContext, IMapper? mapper = null)
+            : base(dbContext, mapper)
         {
-            dbContext = context;
         }
 
-        public int InsertUpdateAttendence(Attendence attendence)
-        {
-            using (var connection = dbContext.CreateConnection())
+        public int InsertUpdateAttendence(Attendence A)
+            => InsertUpdateAttendenceAsync(A).GetAwaiter().GetResult();
+
+        public Task<int> InsertUpdateAttendenceAsync(Attendence A)
+            => InsertUpdateAsync("InsertUpdateAttendence", new
             {
-                SqlCommand cmd = new SqlCommand("InsertUpdateAttendence", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                cmd.Parameters.AddWithValue("@STUDENTID", attendence.StudentId);
-                cmd.Parameters.AddWithValue("@CLASSROOMID", attendence.ClassRoomId);
-                cmd.Parameters.AddWithValue("@STATUS", attendence.Status);
-                cmd.Parameters.AddWithValue("@TEACHERID", attendence.TeacherId);
-                cmd.Parameters.AddWithValue("@UserId", attendence.CreatedBy);
-                return cmd.ExecuteNonQuery();
-            }
-
-        }
-
-
-      
-
+                STUDENTID = A.StudentId,
+                CLASSROOMID = A.ClassRoomId,
+                STATUS = A.Status,
+                TEACHERID = A.TeacherId,
+                UserId = A.CreatedBy
+            });
     }
 }

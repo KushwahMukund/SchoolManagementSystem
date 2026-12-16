@@ -1,0 +1,146 @@
+@model SchoolManagementSystem2.Models.Student
+
+@{
+    var statusBadge = Model.StudentStatus switch
+    {
+        "Inactive" => "badge-secondary",
+        "Transferred" => "badge-warning",
+        _ => "badge-success"
+    };
+    var imageSrc = string.IsNullOrWhiteSpace(Model.Image)
+        ? "/dist/img/avtar.jpg"
+        : "/dist/img/" + Model.Image;
+}
+
+<div class="modal-header bg-primary text-white">
+    <h5 class="modal-title" id="studentDetailsModalLabel">Student Full Details</h5>
+    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+<div class="modal-body">
+    <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+        <img src="@imageSrc"
+             alt="@Model.Name"
+             class="rounded-circle mr-3"
+             style="width: 64px; height: 64px; object-fit: cover;"
+             onerror="this.onerror=null;this.src='/dist/img/avtar.jpg';" />
+        <div>
+            <h5 class="mb-1">@Model.Name</h5>
+            <div class="text-muted">
+                @if (!string.IsNullOrWhiteSpace(Model.Class) || !string.IsNullOrWhiteSpace(Model.Section))
+                {
+                    <span>@Model.Class @(!string.IsNullOrWhiteSpace(Model.Section) ? $"({Model.Section})" : "")</span>
+                }
+                else
+                {
+                    <span>Student</span>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.AdmissionNumber))
+                {
+                    <span> &bull; Admission No: @Model.AdmissionNumber</span>
+                }
+            </div>
+            <span class="badge @statusBadge mt-1">
+                @(string.IsNullOrWhiteSpace(Model.StudentStatus) ? "Active" : Model.StudentStatus)
+            </span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-2">
+            <strong>Admission Number:</strong><br />
+            <span>@(string.IsNullOrWhiteSpace(Model.AdmissionNumber) ? "-" : Model.AdmissionNumber)</span>
+        </div>
+        <div class="col-md-6 mb-2">
+            <strong>Admission Date:</strong><br />
+            <span>@(Model.AdmissionDate.HasValue && Model.AdmissionDate.Value != DateTime.MinValue ? Model.AdmissionDate.Value.ToString("dd-MM-yyyy") : "-")</span>
+        </div>
+        <div class="col-md-6 mb-2">
+            <strong>Class:</strong><br />
+            <span>@(string.IsNullOrWhiteSpace(Model.Class) ? "-" : Model.Class)</span>
+        </div>
+        <div class="col-md-6 mb-2">
+            <strong>Section:</strong><br />
+            <span>@(string.IsNullOrWhiteSpace(Model.Section) ? "-" : Model.Section)</span>
+        </div>
+        <div class="col-md-6 mb-2">
+            <strong>Roll Number:</strong><br />
+            <span>@(string.IsNullOrWhiteSpace(Model.RollNumber) ? "-" : Model.RollNumber)</span>
+        </div>
+        <div class="col-md-6 mb-2">
+            <strong>Academic Year:</strong><br />
+            <span>@(string.IsNullOrWhiteSpace(Model.AcademicYear) ? "-" : Model.AcademicYear)</span>
+        </div>
+        <div class="col-md-6 mb-2">
+            <strong>Name:</strong><br />
+            <span>@Model.Name</span>
+        </div>
+        <div class="col-md-6 mb-2">
+            <strong>Parents:</strong><br />
+            <span>@(string.IsNullOrWhiteSpace(Model.ParentName) ? "-" : Model.ParentName)</span>
+        </div>
+        <div class="col-md-6 mb-2">
+            <strong>Email:</strong><br />
+            <span>@Model.Email</span>
+        </div>
+        <div class="col-md-6 mb-2">
+            <strong>Phone:</strong><br />
+            <span>@(string.IsNullOrWhiteSpace(Model.Phone) ? "-" : Model.Phone)</span>
+        </div>
+        <div class="col-md-6 mb-2">
+            <strong>Gender:</strong><br />
+            <span>@(string.IsNullOrWhiteSpace(Model.Sex) ? "-" : Model.Sex)</span>
+        </div>
+        <div class="col-md-6 mb-2">
+            <strong>Date Of Birth:</strong><br />
+            <span>@(Model.DateOfBirth == DateTime.MinValue ? "-" : Model.DateOfBirth.ToString("dd-MM-yyyy"))</span>
+        </div>
+        <div class="col-md-6 mb-2">
+            <strong>Father Phone:</strong><br />
+            <span>@(string.IsNullOrWhiteSpace(Model.FatherPhone) ? "-" : Model.FatherPhone)</span>
+        </div>
+        <div class="col-md-6 mb-2">
+            <strong>Mother Phone:</strong><br />
+            <span>@(string.IsNullOrWhiteSpace(Model.MotherPhone) ? "-" : Model.MotherPhone)</span>
+        </div>
+        <div class="col-md-6 mb-2">
+            <strong>Guardian Name:</strong><br />
+            <span>@(string.IsNullOrWhiteSpace(Model.GuardianName) ? "-" : Model.GuardianName)</span>
+        </div>
+        <div class="col-md-6 mb-2">
+            <strong>Guardian Relationship:</strong><br />
+            <span>@(string.IsNullOrWhiteSpace(Model.GuardianRelationship) ? "-" : Model.GuardianRelationship)</span>
+        </div>
+        <div class="col-md-6 mb-2">
+            <strong>Emergency Contact:</strong><br />
+            <span>@(string.IsNullOrWhiteSpace(Model.EmergencyContact) ? "-" : Model.EmergencyContact)</span>
+        </div>
+        <div class="col-md-6 mb-2">
+            <strong>Blood Group:</strong><br />
+            <span>@(string.IsNullOrWhiteSpace(Model.BloodGroup) ? "-" : Model.BloodGroup)</span>
+        </div>
+        <div class="col-md-6 mb-2">
+            <strong>Previous School:</strong><br />
+            <span>@(string.IsNullOrWhiteSpace(Model.PreviousSchool) ? "-" : Model.PreviousSchool)</span>
+        </div>
+        <div class="col-md-6 mb-2">
+            <strong>Student Status:</strong><br />
+            <span>@(string.IsNullOrWhiteSpace(Model.StudentStatus) ? "Active" : Model.StudentStatus)</span>
+        </div>
+        <div class="col-md-6 mb-2">
+            <strong>Date Of Joining:</strong><br />
+            <span>@(Model.DateOfJoining == DateTime.MinValue ? "-" : Model.DateOfJoining.ToString("dd-MM-yyyy"))</span>
+        </div>
+        <div class="col-12 mt-2">
+            <strong>Address:</strong><br />
+            <span>@(string.IsNullOrWhiteSpace(Model.Address) ? "-" : Model.Address)</span>
+        </div>
+    </div>
+</div>
+<div class="modal-footer">
+    <a asp-action="Create" asp-controller="Student" asp-route-id="@Model.StudentId" class="btn btn-primary">
+        <i class="fas fa-edit"></i> Edit
+    </a>
+    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+</div>

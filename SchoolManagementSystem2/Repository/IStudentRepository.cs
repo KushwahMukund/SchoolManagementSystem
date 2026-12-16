@@ -1,21 +1,28 @@
-﻿using SchoolManagementSystem2.DataContext;
-using SchoolManagementSystem2.Models;
-using System.Data.SqlClient;
-using System.Data;
+﻿using SchoolManagementSystem2.Models;
 
 namespace SchoolManagementSystem2.Repository
 {
-    public interface IStudentRepository
+    public interface IStudentRepository : IGenericRepository<Student>
     {
         PagedResult<Student> GetStudentList(int pageNo, int pageSize, int isAllRecords);
-        int InsertUpdateStudent(Student s);
+        Task<PagedResult<Student>> GetStudentListAsync(int pageNo, int pageSize, int isAllRecords);
 
-        Student GetStudentById(int? id);
+        PagedResult<Student> GetStudentList(int pageNo, int pageSize, int isAllRecords, string? searchTerm);
+        Task<PagedResult<Student>> GetStudentListAsync(int pageNo, int pageSize, int isAllRecords, string? searchTerm);
+
+        int InsertUpdateStudent(Student s);
+        Task<int> InsertUpdateStudentAsync(Student s);
+
+        Student? GetStudentById(int? id);
+        Task<Student?> GetStudentByIdAsync(int? id);
 
         int DeleteStudent(int? id);
+        Task<int> DeleteStudentAsync(int? id);
 
         List<Student> GetStudentName();
+        Task<List<Student>> GetStudentNameAsync();
 
         List<Student> GetTotalNewStudent();
+        Task<List<Student>> GetTotalNewStudentAsync();
     }
 }

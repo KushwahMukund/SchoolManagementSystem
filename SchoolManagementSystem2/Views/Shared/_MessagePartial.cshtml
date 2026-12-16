@@ -1,26 +1,48 @@
 ﻿
 
-@if (Convert.ToInt32(TempData["MessageCode"]) == MessageCodeEnum.Success.GetHashCode())
-{
-    <div class="alert alert-success" role="alert">
-        @TempData["Messages"]
-    </div>
+@{
+    bool alreadyConsumed = Context?.Items != null && Context.Items.ContainsKey("SmsToastConsumed");
+    string? toastType = null;
+    string? rawMessage = null;
+
+    if (!alreadyConsumed)
+    {
+        if (Context?.Items != null)
+        {
+            Context.Items["SmsToastConsumed"] = true;
+        }
+
+        var messageCodeObj = TempData["MessageCode"];
+        rawMessage = TempData["Messages"]?.ToString();
+
+        if (messageCodeObj != null && !string.IsNullOrWhiteSpace(rawMessage))
+        {
+            int messageCode = Convert.ToInt32(messageCodeObj);
+            if (messageCode == MessageCodeEnum.Success.GetHashCode())
+            {
+                toastType = "success";
+            }
+            else if (messageCode == MessageCodeEnum.Warning.GetHashCode())
+            {
+                toastType = "warning";
+            }
+            else if (messageCode == MessageCodeEnum.Information.GetHashCode())
+            {
+                toastType = "info";
+            }
+            else if (messageCode == MessageCodeEnum.Error.GetHashCode())
+            {
+                toastType = "error";
+            }
+        }
+    }
 }
-@if (Convert.ToInt32(TempData["MessageCode"]) == MessageCodeEnum.Warning.GetHashCode())
+@if (!string.IsNullOrEmpty(toastType))
 {
-    <div class="alert alert-warning" role="alert">
-        @TempData["Messages"]
-    </div>
-}
-@if (Convert.ToInt32(TempData["MessageCode"]) == MessageCodeEnum.Information.GetHashCode())
-{
-    <div class="alert alert-info" role="alert">
-        @TempData["Messages"]
-    </div>
-}
-@if (Convert.ToInt32(TempData["MessageCode"]) == MessageCodeEnum.Error.GetHashCode())
-{
-    <div class="alert alert-danger" role="alert">
-        @TempData["Messages"]
-    </div>
+    <div class="sms-toast-message d-none" data-toast-type="@toastType" data-toast-message="@rawMessage"></div>
+    <script>
+        if (window.flushSmsToasts) {
+            window.flushSmsToasts();
+        }
+    </script>
 }

@@ -1,82 +1,50 @@
-﻿using SchoolManagementSystem2.DataContext;
+﻿using AutoMapper;
+using SchoolManagementSystem2.DataContext;
 using SchoolManagementSystem2.Models;
-using System.Data;
-using System.Data.SqlClient;
 
 namespace SchoolManagementSystem2.Repository
 {
-    public class TeacherAttendenceRespository:ITeacherAttendenceRepository
+    public class TeacherAttendanceRepository : GenericRepository<TeacherAttendence>, ITeacherAttendenceRepository
     {
-       private readonly DbContext _dbcontext; 
-
-        public TeacherAttendenceRespository(DbContext dbcontext)
+        public TeacherAttendanceRepository(DbContext dbcontext, IMapper? mapper = null)
+            : base(dbcontext, mapper)
         {
-            _dbcontext = dbcontext;
         }
 
         public int InsertUpdateTeacherAttendence(TeacherAttendence teacherAttendence)
-        {
-            using (var connection = _dbcontext.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("InsertUpdateTeacherAttendence", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                cmd.Parameters.AddWithValue("@TEACHERID", teacherAttendence.TeacherId);
-                cmd.Parameters.AddWithValue("@STATUS", teacherAttendence.Status);
-                cmd.Parameters.AddWithValue("@UserId", teacherAttendence.CreatedBy);
-                return cmd.ExecuteNonQuery();
-            }
+            => InsertUpdateTeacherAttendenceAsync(teacherAttendence).GetAwaiter().GetResult();
 
+        public Task<int> InsertUpdateTeacherAttendenceAsync(TeacherAttendence teacherAttendence)
+        {
+            ArgumentNullException.ThrowIfNull(teacherAttendence);
+
+            return InsertUpdateAsync("InsertUpdateTeacherAttendence", new
+            {
+                TEACHERID = teacherAttendence.TeacherId,
+                STATUS = teacherAttendence.Status,
+                UserId = teacherAttendence.CreatedBy
+            });
         }
+
         public List<TeacherAttendence> GetPresentTeachers()
-        {
-            List<TeacherAttendence> teachers = new List<TeacherAttendence>();
-            using (var connection = _dbcontext.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("GetPresentTeachers", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                SqlDataReader dataReader = cmd.ExecuteReader();
-                while (dataReader.Read())
-                {
-                    var teacher = new TeacherAttendence();
-                    {
-                        teacher.AttendenceId = Convert.ToInt32(dataReader["AttendenceId"]);
-                        teacher.Status = Convert.ToBoolean(dataReader["Status"]);
+            => GetPresentTeachersAsync().GetAwaiter().GetResult();
 
-                        teachers.Add(teacher);
-                    }
-                }
-                return teachers;
-            }
-        }
-
-
+        public Task<List<TeacherAttendence>> GetPresentTeachersAsync()
+            => SelectAllAsync("GetPresentTeachers", suppressErrors: true);
 
         public List<TeacherAttendence> GetAbsentTeachers()
+            => GetAbsentTeachersAsync().GetAwaiter().GetResult();
+
+        public Task<List<TeacherAttendence>> GetAbsentTeachersAsync()
+            => SelectAllAsync("GetAbsentTeachers", suppressErrors: true);
+    }
+
+    // Retained for backward-compatibility with existing DI registrations
+    public class TeacherAttendenceRespository : TeacherAttendanceRepository
+    {
+        public TeacherAttendenceRespository(DbContext dbcontext, IMapper? mapper = null)
+            : base(dbcontext, mapper)
         {
-            List<TeacherAttendence> teachers = new List<TeacherAttendence>();
-            using (var connection = _dbcontext.CreateConnection())
-            {
-                SqlCommand cmd = new SqlCommand("GetAbsentTeachers", (SqlConnection)connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                connection.Open();
-                SqlDataReader dataReader = cmd.ExecuteReader();
-                while (dataReader.Read())
-                {
-                    var teacher = new TeacherAttendence();
-                    {
-                        teacher.AttendenceId = Convert.ToInt32(dataReader["AttendenceId"]);
-                        teacher.Status = Convert.ToBoolean(dataReader["Status"]);
-
-                        teachers.Add(teacher);
-                    }
-                }
-                return teachers;
-            }
         }
-
-
-
     }
 }
