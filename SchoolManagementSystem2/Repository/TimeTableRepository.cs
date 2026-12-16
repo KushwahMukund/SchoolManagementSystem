@@ -1,7 +1,9 @@
 ﻿using AutoMapper;
+using Dapper;
 using SchoolManagementSystem2.DataContext;
 using SchoolManagementSystem2.Mappings;
 using SchoolManagementSystem2.Models;
+using System.Data;
 
 namespace SchoolManagementSystem2.Repository
 {
@@ -73,15 +75,19 @@ namespace SchoolManagementSystem2.Repository
             => InsertupdateTimeTableAsync(Tt).GetAwaiter().GetResult();
 
         public Task<int> InsertupdateTimeTableAsync(TimeTable Tt)
-            => InsertUpdateAsync("InsertupdateTimeTable", new
-            {
-                Tt.TimeTableId,
-                Tt.Day,
-                Tt.SubjectId,
-                Tt.TeacherId,
-                Tt.Time,
-                UserId = Tt.CreatedBy
-            });
+        {
+            var dp = new DynamicParameters();
+            dp.Add("@TimeTableId", Tt.TimeTableId);
+            dp.Add("@Day", Tt.Day);
+            dp.Add("@SubjectId", Tt.SubjectId);
+            dp.Add("@TeacherId", Tt.TeacherId);
+            dp.Add("@Time", Tt.Time);
+            dp.Add("@UserId", Tt.CreatedBy);
+            dp.Add("@ReturnId", dbType: DbType.Int32, direction: ParameterDirection.Output);
+            dp.Add("@ReturnDuplicate", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+            return InsertUpdateAsync("InsertupdateTimeTable", dp, outputParamName: "@ReturnId");
+        }
 
         public TimeTable? GetTimeTableById(int? id)
             => GetTimeTableByIdAsync(id).GetAwaiter().GetResult();

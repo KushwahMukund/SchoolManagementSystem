@@ -69,7 +69,11 @@ namespace SchoolManagementSystem2.API.Controllers
                 return BadRequest(ModelState);
             }
 
-            await _timeTableRepository.InsertupdateTimeTableAsync(timeTable);
+            int savedId = await _timeTableRepository.InsertupdateTimeTableAsync(timeTable);
+            if (savedId > 0)
+            {
+                timeTable.TimeTableId = savedId;
+            }
             return CreatedAtAction(nameof(GetTimeTableById), new { id = timeTable.TimeTableId }, timeTable);
         }
 

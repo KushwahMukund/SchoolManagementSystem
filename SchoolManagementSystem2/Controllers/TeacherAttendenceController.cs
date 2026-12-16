@@ -59,22 +59,35 @@ namespace SchoolManagementSystem2.Controllers
                 return PartialView("~/Views/Shared/_MessagePartial.cshtml");
             }
 
-            var teacherAttendances = JsonConvert.DeserializeObject<List<TeacherAttendence>>(teachers);
-            if (teacherAttendances != null)
+            try
             {
-                foreach (var item in teacherAttendances)
+                var teacherAttendances = JsonConvert.DeserializeObject<List<TeacherAttendence>>(teachers);
+                if (teacherAttendances != null && teacherAttendances.Count > 0)
                 {
-                    var teacherAttendence = new TeacherAttendence
+                    foreach (var item in teacherAttendances)
                     {
-                        TeacherId = item.TeacherId,
-                        Status = item.Status
-                    };
+                        var teacherAttendence = new TeacherAttendence
+                        {
+                            TeacherId = item.TeacherId,
+                            Status = item.Status
+                        };
 
-                    await _teacherAttendenceRepository.InsertUpdateTeacherAttendenceAsync(teacherAttendence);
+                        await _teacherAttendenceRepository.InsertUpdateTeacherAttendenceAsync(teacherAttendence);
+                    }
+
+                    TempData["MessageCode"] = MessageCodeEnum.Success.GetHashCode();
+                    TempData["Messages"] = "Attendance saved successfully.";
                 }
-
-                TempData["MessageCode"] = MessageCodeEnum.Success.GetHashCode();
-                TempData["Messages"] = "Attendance saved successfully.";
+                else
+                {
+                    TempData["MessageCode"] = MessageCodeEnum.Warning.GetHashCode();
+                    TempData["Messages"] = "No valid teacher attendance records provided.";
+                }
+            }
+            catch
+            {
+                TempData["MessageCode"] = MessageCodeEnum.Error.GetHashCode();
+                TempData["Messages"] = "Failed to save teacher attendance. Please try again.";
             }
 
             return PartialView("~/Views/Shared/_MessagePartial.cshtml");

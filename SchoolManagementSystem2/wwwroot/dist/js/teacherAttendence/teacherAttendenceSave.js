@@ -6,30 +6,39 @@ $(document).ready(function () {
             var $cells = $(this).find('td');
             if ($cells.length < 3) return;
 
-            var teacherId = $cells.eq(0).text().trim();
+            var teacherId = parseInt($cells.eq(0).text().trim(), 10);
             var status = $cells.eq(2).find('input').prop('checked');
-            if (teacherId) {
-                teacherRecordArray.push({ TeacherId: teacherId, Status: status });
+            if (!isNaN(teacherId) && teacherId > 0) {
+                teacherRecordArray.push({ TeacherId: teacherId, Status: Boolean(status) });
             }
         });
 
         if (teacherRecordArray.length === 0) {
             $("#MessagePartial").html('<div class="alert alert-danger" role="alert">No teacher records found to save attendance.</div>');
+            return;
         }
-        else {
-            $.ajax({
-                url: '/TeacherAttendence/Insert',
-                data: {
-                    teachers: JSON.stringify(teacherRecordArray)
-                },
-                type: "POST",
-                success: function (data) {
-                    $("#MessagePartial").html(data);
-                },
-                error: function (error) {
-                    console.log(`Error ${error}`);
-                }
-            });
-        }
+
+        var token = $('#SaveAttendence input[name="__RequestVerificationToken"]').val()
+            || $('input[name="__RequestVerificationToken"]').first().val()
+            || '';
+
+        $.ajax({
+            url: '/TeacherAttendence/Insert',
+            type: "POST",
+            headers: token ? { 'RequestVerificationToken': token } : {},
+            data: {
+                __RequestVerificationToken: token,
+                teachers: JSON.stringify(teacherRecordArray)
+            },
+            success: function (data) {
+                $("#MessagePartial").html(data);
+            },
+            error: function (xhr) {
+                var message = (xhr && xhr.responseText && xhr.status !== 400)
+                    ? 'Unable to save teacher attendance. Please try again.'
+                    : 'Request could not be validated or saved. Please refresh the page and try again.';
+                $("#MessagePartial").html('<div class="alert alert-danger" role="alert">' + message + '</div>');
+            }
+        });
     });
 });

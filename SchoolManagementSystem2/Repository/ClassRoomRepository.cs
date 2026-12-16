@@ -1,7 +1,9 @@
 ﻿using AutoMapper;
+using Dapper;
 using SchoolManagementSystem2.DataContext;
 using SchoolManagementSystem2.Mappings;
 using SchoolManagementSystem2.Models;
+using System.Data;
 
 namespace SchoolManagementSystem2.Repository
 {
@@ -68,14 +70,17 @@ namespace SchoolManagementSystem2.Repository
             => InsertUpdateClassRoomAsync(Cr).GetAwaiter().GetResult();
 
         public Task<int> InsertUpdateClassRoomAsync(ClassRoom Cr)
-            => InsertUpdateAsync("InsertUpdateClassRoom", new
-            {
-                Cr.ClassRoomId,
-                Cr.Section,
-                Cr.Grade,
-                Cr.TeacherId,
-                UserId = Cr.CreatedBy
-            });
+        {
+            var dp = new DynamicParameters();
+            dp.Add("@ClassRoomId", Cr.ClassRoomId);
+            dp.Add("@Section", Cr.Section);
+            dp.Add("@Grade", Cr.Grade);
+            dp.Add("@TeacherId", Cr.TeacherId);
+            dp.Add("@UserId", Cr.CreatedBy);
+            dp.Add("@ReturnId", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+            return InsertUpdateAsync("InsertUpdateClassRoom", dp, outputParamName: "@ReturnId");
+        }
 
         public int DeleteClassRoom(int? id)
             => DeleteClassRoomAsync(id).GetAwaiter().GetResult();

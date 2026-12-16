@@ -13,18 +13,21 @@ namespace SchoolManagementSystem2.Controllers
         private readonly IAttendenceRepository _attendenceRepository;
         private readonly IClassRoomRepository _classRoomRepository;
         private readonly IClassRoomStudentRepository _classRoomStudentRepository;
+        private readonly ITeacherRepository? _teacherRepository;
         private readonly ILogger<AttendenceController> _logger;
 
         public AttendenceController(
             IAttendenceRepository attendenceRepository,
             IClassRoomRepository classRoomRepository,
             IClassRoomStudentRepository classRoomStudentRepository,
-            ILogger<AttendenceController> logger)
+            ILogger<AttendenceController> logger,
+            ITeacherRepository? teacherRepository = null)
         {
             _attendenceRepository = attendenceRepository;
             _classRoomRepository = classRoomRepository;
             _classRoomStudentRepository = classRoomStudentRepository;
             _logger = logger;
+            _teacherRepository = teacherRepository;
         }
 
         [HttpGet]
@@ -74,6 +77,13 @@ namespace SchoolManagementSystem2.Controllers
         [HttpPost]
         public async Task<IActionResult> Insert(int classRoomId, string? students)
         {
+            if (classRoomId <= 0)
+            {
+                TempData["MessageCode"] = MessageCodeEnum.Warning.GetHashCode();
+                TempData["Messages"] = "Please select a Class Room.";
+                return PartialView("~/Views/Shared/_MessagePartial.cshtml");
+            }
+
             if (string.IsNullOrWhiteSpace(students))
             {
                 TempData["MessageCode"] = MessageCodeEnum.Error.GetHashCode();
@@ -81,45 +91,42 @@ namespace SchoolManagementSystem2.Controllers
                 return PartialView("~/Views/Shared/_MessagePartial.cshtml");
             }
 
-            int teacherId = HttpContext.Session.GetInt32("TeacherId") 
-                         ?? HttpContext.Session.GetInt32("TeacharId")
-                         ?? 0;
-
-            if (teacherId == 0)
-            {
-                var claimId = User.FindFirstValue("EntityId") ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
-                if (int.TryParse(claimId, out int parsedId))
-                {
-                    teacherId = parsedId;
-                }
-            }
-
             try
             {
-                var attendances = JsonConvert.DeserializeObject<List<Attendence>>(students);
-                if (attendances != null && attendances.Count > 0)
-                {
-                    foreach (var item in attendances)
-                    {
-                        var attendence = new Attendence
-                        {
-                            StudentId = item.StudentId,
-                            TeacherId = teacherId,
-                            ClassRoomId = classRoomId,
-                            Status = item.Status
-                        };
+                var attendances = JsonConvert.DeserializeObject<List<Attendence>>(students)?
+                    .Where(a => a.StudentId > 0)
+                    .ToList();
 
-                        await _attendenceRepository.InsertUpdateAttendenceAsync(attendence);
-                    }
-
-                    TempData["MessageCode"] = MessageCodeEnum.Success.GetHashCode();
-                    TempData["Messages"] = "Attendance recorded successfully.";
-                }
-                else
+                if (attendances == null || attendances.Count == 0)
                 {
                     TempData["MessageCode"] = MessageCodeEnum.Warning.GetHashCode();
                     TempData["Messages"] = "No attendance records to save.";
+                    return PartialView("~/Views/Shared/_MessagePartial.cshtml");
                 }
+
+                int teacherId = await ResolveValidTeacherIdAsync(classRoomId);
+                if (teacherId <= 0)
+                {
+                    TempData["MessageCode"] = MessageCodeEnum.Error.GetHashCode();
+                    TempData["Messages"] = "Unable to determine a valid teacher for this class room.";
+                    return PartialView("~/Views/Shared/_MessagePartial.cshtml");
+                }
+
+                foreach (var item in attendances)
+                {
+                    var attendence = new Attendence
+                    {
+                        StudentId = item.StudentId,
+                        TeacherId = teacherId,
+                        ClassRoomId = classRoomId,
+                        Status = item.Status
+                    };
+
+                    await _attendenceRepository.InsertUpdateAttendenceAsync(attendence);
+                }
+
+                TempData["MessageCode"] = MessageCodeEnum.Success.GetHashCode();
+                TempData["Messages"] = "Attendance recorded successfully.";
             }
             catch (Exception ex)
             {
@@ -129,6 +136,48 @@ namespace SchoolManagementSystem2.Controllers
             }
 
             return PartialView("~/Views/Shared/_MessagePartial.cshtml");
+        }
+
+        private async Task<int> ResolveValidTeacherIdAsync(int classRoomId)
+        {
+            var roleType = HttpContext.Session.GetString("RoleType")
+                ?? User.FindFirstValue("RoleType")
+                ?? User.FindFirstValue(ClaimTypes.Role);
+
+            if (string.Equals(roleType, "Teacher", StringComparison.OrdinalIgnoreCase))
+            {
+                int sessionTeacherId = HttpContext.Session.GetInt32("TeacherId")
+                    ?? HttpContext.Session.GetInt32("TeacharId")
+                    ?? 0;
+                if (sessionTeacherId > 0)
+                {
+                    return sessionTeacherId;
+                }
+
+                var claimId = User.FindFirstValue("EntityId") ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (int.TryParse(claimId, out int parsedId) && parsedId > 0)
+                {
+                    return parsedId;
+                }
+            }
+
+            var classRoom = await _classRoomRepository.GetClassRoomByIdAsync(classRoomId);
+            if (classRoom != null && classRoom.TeacherId > 0)
+            {
+                return classRoom.TeacherId;
+            }
+
+            if (_teacherRepository != null)
+            {
+                var teachers = await _teacherRepository.GetTeachersAsync();
+                var firstTeacher = teachers?.FirstOrDefault(t => t.TeacherId > 0);
+                if (firstTeacher != null)
+                {
+                    return firstTeacher.TeacherId;
+                }
+            }
+
+            return 0;
         }
     }
 }

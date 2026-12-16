@@ -125,6 +125,20 @@
     }
 
     if (typeof jQuery !== 'undefined') {
+        jQuery.ajaxPrefilter(function (options, originalOptions, jqXHR) {
+            var method = (options.type || originalOptions.type || 'GET').toUpperCase();
+            if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS' || method === 'TRACE') {
+                return;
+            }
+            if (options.crossDomain) {
+                return;
+            }
+            var tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+            if (tokenInput && tokenInput.value) {
+                jqXHR.setRequestHeader('RequestVerificationToken', tokenInput.value);
+            }
+        });
+
         jQuery(function () {
             window.flushSmsToasts();
             observeMessagePartial();

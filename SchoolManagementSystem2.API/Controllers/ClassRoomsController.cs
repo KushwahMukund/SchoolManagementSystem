@@ -85,7 +85,11 @@ namespace SchoolManagementSystem2.API.Controllers
                 TeacherId = request.TeacherId
             };
 
-            await _classRoomRepository.InsertUpdateClassRoomAsync(classRoom);
+            int savedId = await _classRoomRepository.InsertUpdateClassRoomAsync(classRoom);
+            if (savedId > 0)
+            {
+                classRoom.ClassRoomId = savedId;
+            }
             return CreatedAtAction(nameof(GetClassRoomById), new { id = classRoom.ClassRoomId }, classRoom);
         }
 

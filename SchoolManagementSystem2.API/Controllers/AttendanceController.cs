@@ -14,13 +14,19 @@ namespace SchoolManagementSystem2.API.Controllers
     {
         private readonly IAttendenceRepository _attendenceRepository;
         private readonly IClassRoomStudentRepository _classRoomStudentRepository;
+        private readonly IClassRoomRepository? _classRoomRepository;
+        private readonly ITeacherRepository? _teacherRepository;
 
         public AttendanceController(
             IAttendenceRepository attendenceRepository,
-            IClassRoomStudentRepository classRoomStudentRepository)
+            IClassRoomStudentRepository classRoomStudentRepository,
+            IClassRoomRepository? classRoomRepository = null,
+            ITeacherRepository? teacherRepository = null)
         {
             _attendenceRepository = attendenceRepository;
             _classRoomStudentRepository = classRoomStudentRepository;
+            _classRoomRepository = classRoomRepository;
+            _teacherRepository = teacherRepository;
         }
 
         [HttpGet("classroom/{classRoomId:int}/students")]
@@ -46,14 +52,10 @@ namespace SchoolManagementSystem2.API.Controllers
                 return BadRequest(ModelState);
             }
 
-            int teacherId = request.TeacherId ?? 0;
+            int teacherId = await ResolveTeacherIdAsync(request);
             if (teacherId <= 0)
             {
-                var claimId = User.FindFirstValue("EntityId") ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
-                if (int.TryParse(claimId, out int parsed))
-                {
-                    teacherId = parsed;
-                }
+                return BadRequest(new { Message = "Unable to determine a valid teacher for this class room." });
             }
 
             foreach (var item in request.Students)
@@ -70,6 +72,45 @@ namespace SchoolManagementSystem2.API.Controllers
             }
 
             return Ok(new { Message = "Attendance recorded successfully.", Count = request.Students.Count });
+        }
+
+        private async Task<int> ResolveTeacherIdAsync(AttendanceBulkRequestDto request)
+        {
+            if (request.TeacherId.HasValue && request.TeacherId.Value > 0)
+            {
+                return request.TeacherId.Value;
+            }
+
+            var role = User.FindFirstValue("RoleType") ?? User.FindFirstValue(ClaimTypes.Role);
+            if (string.Equals(role, "Teacher", StringComparison.OrdinalIgnoreCase))
+            {
+                var claimId = User.FindFirstValue("EntityId") ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (int.TryParse(claimId, out int parsed) && parsed > 0)
+                {
+                    return parsed;
+                }
+            }
+
+            if (_classRoomRepository != null)
+            {
+                var classRoom = await _classRoomRepository.GetClassRoomByIdAsync(request.ClassRoomId);
+                if (classRoom != null && classRoom.TeacherId > 0)
+                {
+                    return classRoom.TeacherId;
+                }
+            }
+
+            if (_teacherRepository != null)
+            {
+                var teachers = await _teacherRepository.GetTeachersAsync();
+                var firstTeacher = teachers?.FirstOrDefault(t => t.TeacherId > 0);
+                if (firstTeacher != null)
+                {
+                    return firstTeacher.TeacherId;
+                }
+            }
+
+            return 0;
         }
     }
 }
