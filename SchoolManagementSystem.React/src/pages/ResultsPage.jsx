@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import ListToolbar from '../components/ListToolbar';
 import Pagination from '../components/Pagination';
-import { SCREEN_IDS, useAuth } from '../context/AuthContext';
+import { SCREEN_IDS, useAuth } from '../hooks/useAuth';
 import usePagedList from '../hooks/usePagedList';
 
 export default function ResultsPage() {

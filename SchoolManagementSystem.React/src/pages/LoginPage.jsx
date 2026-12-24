@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import LoginLayout from '../components/LoginLayout';
-import { LOGIN_ROLES, useAuth } from '../context/AuthContext';
-import { useToast } from '../context/ToastContext';
+import { LOGIN_ROLES, useAuth } from '../hooks/useAuth';
+import { useToast } from '../hooks/useToast';
 import { extractErrorMessage } from '../services/api';
 
 export default function LoginPage() {

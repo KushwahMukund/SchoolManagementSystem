@@ -10,28 +10,66 @@
         ? Model.ActionName
         : ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
 
+    var currentPage = Math.Clamp(Model.CurrentPage, 1, Model.TotalPages);
+    var totalPages = Model.TotalPages;
+    var startPage = Math.Max(1, currentPage - 1);
+    var endPage = Math.Min(totalPages, currentPage + 1);
+
+    if (currentPage == 1)
+    {
+        endPage = Math.Min(totalPages, 3);
+    }
+    else if (currentPage == totalPages)
+    {
+        startPage = Math.Max(1, totalPages - 2);
+    }
+
     <div class="container-fluid pt-4 px-4">
-        <div class="row g-4">
-            <div class="col-sm-12 col-xl-6">
-                <span class="text-muted">Page @Model.CurrentPage of @Model.TotalPages (@Model.TotalRecords Total Records)</span>
+        <div class="row g-4 align-items-center">
+            <div class="col-sm-12 col-xl-5">
+                <span class="text-muted">Page @currentPage of @totalPages (@Model.TotalRecords Total Records)</span>
             </div>
-            <div class="col-sm-12 col-xl-6">
+            <div class="col-sm-12 col-xl-7">
                 <div class="rounded h-100 p-2">
-                    <div class="btn-toolbar" role="toolbar" style="justify-content:flex-end">
-                        @for (var i = 1; i <= Model.TotalPages; i++)
+                    <div class="btn-toolbar" role="toolbar" style="justify-content:flex-end; align-items:center; gap:4px;">
+                        @if (currentPage > 1)
                         {
-                            @if (Model.CurrentPage == i)
+                            <a href="@Url.Action(actionName, controllerName, new { pageNo = 1 })" class="btn btn-outline-primary">First Page</a>
+                        }
+                        else
+                        {
+                            <span class="btn btn-outline-secondary disabled" aria-disabled="true">First Page</span>
+                        }
+
+                        @if (startPage > 1)
+                        {
+                            <span class="px-2 text-muted font-weight-bold" aria-hidden="true">...</span>
+                        }
+
+                        @for (var i = startPage; i <= endPage; i++)
+                        {
+                            @if (currentPage == i)
                             {
-                                <div class="btn-group me-2" role="group">
-                                    <span class="btn btn-primary active" style="margin-right: 2px">@i</span>
-                                </div>
+                                <span class="btn btn-primary active" aria-current="page">@i</span>
                             }
                             else
                             {
-                                <div class="btn-group me-2" role="group">
-                                    <a href="@Url.Action(actionName, controllerName, new { pageNo = i })" class="btn btn-outline-primary" style="margin-right: 2px">@i</a>
-                                </div>
+                                <a href="@Url.Action(actionName, controllerName, new { pageNo = i })" class="btn btn-outline-primary">@i</a>
                             }
+                        }
+
+                        @if (endPage < totalPages)
+                        {
+                            <span class="px-2 text-muted font-weight-bold" aria-hidden="true">...</span>
+                        }
+
+                        @if (currentPage < totalPages)
+                        {
+                            <a href="@Url.Action(actionName, controllerName, new { pageNo = totalPages })" class="btn btn-outline-primary">Last Page</a>
+                        }
+                        else
+                        {
+                            <span class="btn btn-outline-secondary disabled" aria-disabled="true">Last Page</span>
                         }
                     </div>
                 </div>

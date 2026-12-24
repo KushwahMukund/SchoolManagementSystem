@@ -9,6 +9,7 @@ using SchoolManagementSystem2.Services.BroadCastNotification;
 using SchoolManagementSystem2.Services.ChatBot;
 using SchoolManagementSystem2.Services.Email;
 using SchoolManagementSystem2.Services.Export;
+using SchoolManagementSystem2.Services.Import;
 using SchoolManagementSystem2.Services.Security;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,6 +21,7 @@ builder.Services.AddSingleton<DbContext>();
 builder.Services.AddAutoMapper(typeof(MappingProfile).Assembly);
 builder.Services.AddSingleton<IPasswordHasherService, PasswordHasherService>();
 builder.Services.AddSingleton<IExcelExportService, ClosedXmlExcelExportService>();
+builder.Services.AddScoped<IBulkImportService, BulkImportService>();
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 builder.Services.AddScoped<IChatBotService, ChatBotService>();
 builder.Services.AddScoped<IBroadCastNotificationService, BroadCastNotificationService>();

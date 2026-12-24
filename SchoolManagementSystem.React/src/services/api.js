@@ -17,14 +17,24 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+let onUnauthorizedCallback = null;
+
+export function setUnauthorizedHandler(handler) {
+  onUnauthorizedCallback = handler;
+}
+
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error?.response?.status === 401) {
       const currentPath = window.location.pathname.toLowerCase();
       if (!currentPath.startsWith('/login') && !currentPath.startsWith('/forgot-password')) {
-        localStorage.removeItem('sms_token');
-        localStorage.removeItem('sms_user');
+        if (onUnauthorizedCallback) {
+          onUnauthorizedCallback();
+        } else {
+          localStorage.removeItem('sms_token');
+          localStorage.removeItem('sms_user');
+        }
         window.location.href = '/login';
       }
     }

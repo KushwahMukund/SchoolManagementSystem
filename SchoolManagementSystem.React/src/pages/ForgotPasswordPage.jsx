@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import LoginLayout from '../components/LoginLayout';
 import api, { extractErrorMessage } from '../services/api';
-import { useToast } from '../context/ToastContext';
+import { useToast } from '../hooks/useToast';
 
 export default function ForgotPasswordPage() {
   const navigate = useNavigate();

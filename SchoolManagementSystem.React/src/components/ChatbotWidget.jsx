@@ -1,74 +1,52 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link, useLocation } from 'react-router-dom';
-import api from '../services/api';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
+import {
+  clearChatSession,
+  initChatSession,
+  loadChatbotWelcome,
+  sendChatbotQuery,
+} from '../store/slices/chatbotSlice';
 import { mapMvcUrlToReactRoute } from '../utils/urlMapper';
 
+const EMPTY_MESSAGES = [];
+
 export default function ChatbotWidget({ isOpen, onToggle, onClose }) {
+  const dispatch = useDispatch();
   const { user, role } = useAuth();
   const location = useLocation();
 
   const userKey = `${role || 'User'}_${user?.name || 'user'}`;
-  const storageKey = `sms_chatbot_history_${userKey}`;
+  const messages = useSelector((state) => state.chatbot.messagesByUser[userKey] ?? EMPTY_MESSAGES);
+  const suggestionsLoaded = useSelector(
+    (state) => Boolean(state.chatbot.suggestionsLoadedByUser[userKey])
+  );
+  const isSending = useSelector((state) => state.chatbot.isSending);
 
-  const [messages, setMessages] = useState(() => {
-    try {
-      const raw = sessionStorage.getItem(storageKey);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  });
   const [inputValue, setInputValue] = useState('');
-  const [isSending, setIsSending] = useState(false);
-  const [suggestionsLoaded, setSuggestionsLoaded] = useState(false);
 
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
   useEffect(() => {
-    try {
-      sessionStorage.setItem(storageKey, JSON.stringify(messages.slice(-30)));
-    } catch {
-      // Ignore storage quota errors
-    }
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, storageKey]);
+    dispatch(initChatSession(userKey));
+  }, [dispatch, userKey]);
 
-  const loadWelcome = useCallback(async () => {
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
+
+  const loadWelcome = useCallback(() => {
     if (suggestionsLoaded) return;
-    setSuggestionsLoaded(true);
-    try {
-      const { data } = await api.get('/api/ChatBot/suggestions', {
-        params: { currentPage: location.pathname },
-      });
-      setMessages((prev) => {
-        if (prev.length > 0) return prev;
-        return [
-          {
-            sender: 'bot',
-            category: 'Welcome',
-            text: `Hi ${data?.userName || user?.name || 'there'}! I am the SMS Help Assistant. Ask me anything about using the School Management System or search students, teachers, exams, or timetables.`,
-            suggestions: data?.suggestions || [],
-          },
-        ];
-      });
-    } catch {
-      setMessages((prev) =>
-        prev.length > 0
-          ? prev
-          : [
-              {
-                sender: 'bot',
-                category: 'Welcome',
-                text: 'Hi! I am the SMS Help Assistant. Ask me a question or search records.',
-                suggestions: [],
-              },
-            ]
-      );
-    }
-  }, [suggestionsLoaded, location.pathname, user?.name]);
+    dispatch(
+      loadChatbotWelcome({
+        userKey,
+        currentPage: location.pathname,
+        fallbackName: user?.name,
+      })
+    );
+  }, [dispatch, suggestionsLoaded, userKey, location.pathname, user?.name]);
 
   useEffect(() => {
     if (isOpen) {
@@ -81,50 +59,30 @@ export default function ChatbotWidget({ isOpen, onToggle, onClose }) {
     }
   }, [isOpen, messages.length, loadWelcome]);
 
-  const sendQuery = async (queryText) => {
+  const sendQuery = (queryText) => {
     const trimmed = queryText.trim();
     if (!trimmed || isSending) return;
 
-    setMessages((prev) => [...prev, { sender: 'user', text: trimmed }]);
     setInputValue('');
-    setIsSending(true);
-
-    try {
-      const { data } = await api.post('/api/ChatBot/ask', {
+    dispatch(
+      sendChatbotQuery({
+        userKey,
         message: trimmed,
         currentPage: location.pathname,
-      });
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          sender: 'bot',
-          category: data?.category || 'General',
-          text: data?.reply || 'Sorry, I could not understand that.',
-          actions: Array.isArray(data?.actions) ? data.actions : [],
-          suggestions: Array.isArray(data?.suggestedQuestions) ? data.suggestedQuestions : [],
-        },
-      ]);
-    } catch {
-      setMessages((prev) => [
-        ...prev,
-        {
-          sender: 'bot',
-          category: 'Error',
-          text: 'Unable to reach the assistant right now. Please try again.',
-        },
-      ]);
-    } finally {
-      setIsSending(false);
-    }
+      })
+    );
   };
 
   const handleClear = () => {
-    sessionStorage.removeItem(storageKey);
-    setMessages([]);
-    setSuggestionsLoaded(false);
+    dispatch(clearChatSession(userKey));
     window.setTimeout(() => {
-      loadWelcome();
+      dispatch(
+        loadChatbotWelcome({
+          userKey,
+          currentPage: location.pathname,
+          fallbackName: user?.name,
+        })
+      );
     }, 50);
   };
 

@@ -1,13 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Outlet } from 'react-router-dom';
+import {
+  closeChatbot,
+  closeMobileSidebar,
+  openChatbot,
+  selectChatbotOpen,
+  selectMobileSidebarOpen,
+  selectSidebarCollapsed,
+  toggleChatbot,
+  toggleMobileSidebar,
+  toggleSidebarCollapsed,
+} from '../store/slices/uiSlice';
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
 import ChatbotWidget from './ChatbotWidget';
 
 export default function AdminLayout() {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [chatbotOpen, setChatbotOpen] = useState(false);
+  const dispatch = useDispatch();
+  const sidebarCollapsed = useSelector(selectSidebarCollapsed);
+  const mobileSidebarOpen = useSelector(selectMobileSidebarOpen);
+  const chatbotOpen = useSelector(selectChatbotOpen);
 
   useEffect(() => {
     document.body.className = [
@@ -23,9 +36,9 @@ export default function AdminLayout() {
 
   const handleToggleSidebar = () => {
     if (window.innerWidth < 992) {
-      setMobileSidebarOpen((prev) => !prev);
+      dispatch(toggleMobileSidebar());
     } else {
-      setSidebarCollapsed((prev) => !prev);
+      dispatch(toggleSidebarCollapsed());
     }
   };
 
@@ -33,15 +46,15 @@ export default function AdminLayout() {
     <div className="wrapper">
       <Navbar
         onToggleSidebar={handleToggleSidebar}
-        onOpenChatbot={() => setChatbotOpen(true)}
+        onOpenChatbot={() => dispatch(openChatbot())}
       />
 
-      <Sidebar onNavigate={() => setMobileSidebarOpen(false)} />
+      <Sidebar onNavigate={() => dispatch(closeMobileSidebar())} />
 
       {mobileSidebarOpen && (
         <div
           className="sms-sidebar-overlay"
-          onClick={() => setMobileSidebarOpen(false)}
+          onClick={() => dispatch(closeMobileSidebar())}
           aria-hidden="true"
         />
       )}
@@ -50,8 +63,8 @@ export default function AdminLayout() {
 
       <ChatbotWidget
         isOpen={chatbotOpen}
-        onToggle={() => setChatbotOpen((prev) => !prev)}
-        onClose={() => setChatbotOpen(false)}
+        onToggle={() => dispatch(toggleChatbot())}
+        onClose={() => dispatch(closeChatbot())}
       />
     </div>
   );

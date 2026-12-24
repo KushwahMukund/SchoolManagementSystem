@@ -1,5 +1,5 @@
 import { NavLink, Link } from 'react-router-dom';
-import { SCREEN_IDS, useAuth } from '../context/AuthContext';
+import { SCREEN_IDS, useAuth } from '../hooks/useAuth';
 
 export default function Sidebar({ onNavigate }) {
   const { user, role, isAdmin, isTeacher, isStudent, getScreenPermission } = useAuth();
@@ -27,6 +27,7 @@ export default function Sidebar({ onNavigate }) {
     { to: '/exams', label: 'Exam', icon: 'fa-file-alt' },
     { to: '/classrooms', label: 'Class', icon: 'fa-school' },
     { to: '/classroom-students', label: 'Student Class', icon: 'fa-users' },
+    { to: '/bulk-import', label: 'Bulk Import', icon: 'fa-file-import' },
     { to: '/role-management', label: 'Role Management', icon: 'fa-user-shield' },
   ];
 

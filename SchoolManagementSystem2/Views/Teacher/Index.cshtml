@@ -38,12 +38,23 @@
                            autocomplete="off" />
                 </div>
             </div>
-            <a asp-action="Create"
-               asp-controller="Teacher"
-               class="btn btn-primary mb-2"
-               style="@(roledetails != null && !roledetails.IsAdd ? "display:none;" : "")">
-                Add Teacher
-            </a>
+            <div class="d-flex flex-wrap align-items-center mb-2">
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-action="Index"
+                       asp-controller="BulkImport"
+                       asp-route-entity="Teacher"
+                       class="btn btn-outline-primary mr-2">
+                        <i class="fas fa-file-import mr-1"></i>Bulk Import
+                    </a>
+                }
+                <a asp-action="Create"
+                   asp-controller="Teacher"
+                   class="btn btn-primary"
+                   style="@(roledetails != null && !roledetails.IsAdd ? "display:none;" : "")">
+                    Add Teacher
+                </a>
+            </div>
         </div>
     </div>
 

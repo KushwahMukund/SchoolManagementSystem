@@ -1,0 +1,51 @@
+name: CI Automated Tests
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  dotnet-tests:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Restore solution
+        run: dotnet restore SchoolManagementSystem2.sln
+
+      - name: Build solution
+        run: dotnet build SchoolManagementSystem2.sln --no-restore --configuration Release
+
+      - name: Run automated .NET tests
+        run: dotnet test SchoolManagementSystem.Tests/SchoolManagementSystem.Tests.csproj --no-build --configuration Release --verbosity normal
+
+  react-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: SchoolManagementSystem.React
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run React automated tests
+        run: npm test
+
+      - name: Build React app
+        run: npm run build

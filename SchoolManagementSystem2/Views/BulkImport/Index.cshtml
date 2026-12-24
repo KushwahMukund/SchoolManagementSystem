@@ -1,0 +1,229 @@
+@model SchoolManagementSystem2.Services.Import.BulkImportResult
+@using SchoolManagementSystem2.Services.Import
+@{
+    ViewData["Title"] = "Bulk Import (Admin Only)";
+    var entities = ViewBag.Entities as IReadOnlyList<BulkImportTemplateSpec> ?? Array.Empty<BulkImportTemplateSpec>();
+    var selectedEntity = ViewBag.SelectedEntity is BulkImportEntity e ? e : BulkImportEntity.Teacher;
+    var selectedSpec = ViewBag.SelectedSpec as BulkImportTemplateSpec;
+}
+
+<div class="content-wrapper pt-4 px-4 pb-5">
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
+        <div>
+            <h3 class="mb-1">
+                <i class="fas fa-file-import text-primary mr-2"></i>Bulk Import
+                <span class="badge badge-danger ml-2" style="font-size: 0.7rem; vertical-align: middle;">Admin Only</span>
+            </h3>
+            <p class="text-muted mb-0">Upload Excel (<code>.xlsx</code>) or CSV (<code>.csv</code>) files to add teachers, students, subjects, classes, assignments, or timetable entries in bulk.</p>
+        </div>
+    </div>
+
+    @if (TempData["MessageCode"] != null)
+    {
+        @await Html.PartialAsync("~/Views/Shared/_MessagePartial.cshtml")
+    }
+
+    <div class="row">
+        <div class="col-lg-5 mb-4">
+            <div class="card card-primary card-outline h-100">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-upload mr-2"></i>Upload Import File</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-controller="BulkImport" asp-action="Upload" method="post" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label for="bulkEntitySelect" class="font-weight-bold">Select Module</label>
+                            <select id="bulkEntitySelect" name="entity" class="form-control">
+                                @foreach (var spec in entities)
+                                {
+                                    <option value="@spec.Key" selected="@(spec.Entity == selectedEntity)">@spec.DisplayName</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="bulkImportFile" class="font-weight-bold">Excel or CSV File</label>
+                            <input type="file"
+                                   id="bulkImportFile"
+                                   name="file"
+                                   class="form-control"
+                                   accept=".xlsx,.csv"
+                                   style="height: auto;"
+                                   required />
+                            <small class="form-text text-muted">Accepted formats: <code>.xlsx</code>, <code>.csv</code>. Max file size: 5 MB. Max 2,000 rows per upload.</small>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block mt-3">
+                            <i class="fas fa-cloud-upload-alt mr-2"></i>Import Now
+                        </button>
+                    </form>
+
+                    <hr class="my-4" />
+                    <div class="font-weight-bold mb-2"><i class="fas fa-download mr-1"></i>Download Sample Template</div>
+                    <div class="d-flex flex-wrap" style="gap: 8px;">
+                        <a id="downloadXlsxLink"
+                           asp-controller="BulkImport"
+                           asp-action="DownloadTemplate"
+                           asp-route-entity="@selectedEntity.ToString()"
+                           asp-route-format="xlsx"
+                           class="btn btn-outline-success btn-sm">
+                            <i class="fas fa-file-excel mr-1"></i>Excel Template (.xlsx)
+                        </a>
+                        <a id="downloadCsvLink"
+                           asp-controller="BulkImport"
+                           asp-action="DownloadTemplate"
+                           asp-route-entity="@selectedEntity.ToString()"
+                           asp-route-format="csv"
+                           class="btn btn-outline-info btn-sm">
+                            <i class="fas fa-file-csv mr-1"></i>CSV Template (.csv)
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7 mb-4">
+            <div class="card card-info card-outline h-100">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-columns mr-2"></i>Template Columns — <span id="specTitle">@(selectedSpec?.DisplayName ?? "")</span></h5>
+                </div>
+                <div class="card-body">
+                    <p id="specDescription" class="text-muted mb-3">@(selectedSpec?.Description ?? "")</p>
+                    <div id="specHeaders" class="d-flex flex-wrap mb-3" style="gap: 6px;">
+                        @if (selectedSpec != null)
+                        {
+                            foreach (var header in selectedSpec.Headers)
+                            {
+                                var isReq = selectedSpec.RequiredHeaders.Contains(header, StringComparer.OrdinalIgnoreCase);
+                                <span class="badge @(isReq ? "badge-primary" : "badge-light border") px-2 py-1">
+                                    @header@(isReq ? " *" : "")
+                                </span>
+                            }
+                        }
+                    </div>
+                    <div class="small text-muted mb-2">
+                        <span class="badge badge-primary mr-1">Column *</span> Required &nbsp;&nbsp;
+                        <span class="badge badge-light border mr-1">Column</span> Optional
+                    </div>
+                    <div id="specNotes" class="alert alert-light border small mb-0">
+                        @(selectedSpec?.Notes ?? "Download the template above to see exact headers and sample values.")
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model != null)
+    {
+        <div class="card card-outline @(Model.FailedCount > 0 ? "card-warning" : "card-success")">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-clipboard-check mr-2"></i>Import Summary — @Model.Entity (@Model.FileName)</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center mb-3">
+                    <div class="col-6 col-md-3 mb-2">
+                        <div class="p-3 rounded bg-light border">
+                            <div class="h4 mb-0">@Model.TotalRows</div>
+                            <small class="text-muted">Total Rows</small>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3 mb-2">
+                        <div class="p-3 rounded bg-success text-white">
+                            <div class="h4 mb-0">@Model.InsertedCount</div>
+                            <small>Inserted</small>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3 mb-2">
+                        <div class="p-3 rounded bg-warning text-dark">
+                            <div class="h4 mb-0">@Model.SkippedCount</div>
+                            <small>Skipped (Duplicates)</small>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3 mb-2">
+                        <div class="p-3 rounded bg-danger text-white">
+                            <div class="h4 mb-0">@Model.FailedCount</div>
+                            <small>Failed</small>
+                        </div>
+                    </div>
+                </div>
+
+                @if (Model.Errors.Count > 0)
+                {
+                    <h6 class="font-weight-bold mb-2">Row Details / Issues (@Model.Errors.Count)</h6>
+                    <div class="table-responsive" style="max-height: 360px; overflow-y: auto;">
+                        <table class="table table-sm table-bordered table-striped mb-0">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th style="width: 90px;">Row</th>
+                                    <th style="width: 240px;">Identifier</th>
+                                    <th>Message</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var err in Model.Errors)
+                                {
+                                    <tr>
+                                        <td>@(err.RowNumber > 0 ? err.RowNumber.ToString() : "File")</td>
+                                        <td>@(string.IsNullOrWhiteSpace(err.Identifier) ? "-" : err.Identifier)</td>
+                                        <td>@err.Message</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const specs = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(entities.Select(s => new
+            {
+                key = s.Key,
+                displayName = s.DisplayName,
+                description = s.Description,
+                headers = s.Headers,
+                requiredHeaders = s.RequiredHeaders,
+                notes = s.Notes ?? ""
+            })));
+
+            const select = document.getElementById('bulkEntitySelect');
+            const xlsxLink = document.getElementById('downloadXlsxLink');
+            const csvLink = document.getElementById('downloadCsvLink');
+            const titleEl = document.getElementById('specTitle');
+            const descEl = document.getElementById('specDescription');
+            const headersEl = document.getElementById('specHeaders');
+            const notesEl = document.getElementById('specNotes');
+
+            const baseUrl = '@Url.Action("DownloadTemplate", "BulkImport")';
+
+            function updateSpec() {
+                const key = select.value;
+                const spec = specs.find(s => s.key === key);
+                if (!spec) return;
+
+                xlsxLink.href = `${baseUrl}?entity=${encodeURIComponent(key)}&format=xlsx`;
+                csvLink.href = `${baseUrl}?entity=${encodeURIComponent(key)}&format=csv`;
+                titleEl.textContent = spec.displayName;
+                descEl.textContent = spec.description;
+                notesEl.textContent = spec.notes || 'Download the template above to see exact headers and sample values.';
+
+                headersEl.innerHTML = '';
+                spec.headers.forEach(h => {
+                    const isReq = spec.requiredHeaders.some(r => r.toLowerCase() === h.toLowerCase());
+                    const badge = document.createElement('span');
+                    badge.className = isReq ? 'badge badge-primary px-2 py-1' : 'badge badge-light border px-2 py-1';
+                    badge.textContent = isReq ? `${h} *` : h;
+                    headersEl.appendChild(badge);
+                });
+            }
+
+            if (select) {
+                select.addEventListener('change', updateSpec);
+            }
+        })();
+    </script>
+}

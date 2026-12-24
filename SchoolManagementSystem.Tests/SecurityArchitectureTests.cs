@@ -20,10 +20,27 @@ namespace SchoolManagementSystem.Tests
         [InlineData(typeof(ResultController))]
         [InlineData(typeof(RoleManagementController))]
         [InlineData(typeof(ChatBotController))]
+        [InlineData(typeof(BulkImportController))]
         public void ProtectedControllers_MustHaveAuthorizeAttribute(Type controllerType)
         {
             var authAttribute = controllerType.GetCustomAttribute<AuthorizeAttribute>(inherit: true);
             Assert.NotNull(authAttribute);
+        }
+
+        [Fact]
+        public void BulkImportControllers_MustRequireAdminOnlyPolicyAndAntiForgery()
+        {
+            var mvcAttr = typeof(BulkImportController).GetCustomAttribute<AuthorizeAttribute>();
+            Assert.NotNull(mvcAttr);
+            Assert.Equal("AdminOnly", mvcAttr.Policy);
+
+            var uploadMethod = typeof(BulkImportController).GetMethod(nameof(BulkImportController.Upload));
+            Assert.NotNull(uploadMethod);
+            Assert.NotNull(uploadMethod!.GetCustomAttribute<ValidateAntiForgeryTokenAttribute>());
+
+            var apiAttr = typeof(SchoolManagementSystem2.API.Controllers.BulkImportController).GetCustomAttribute<AuthorizeAttribute>();
+            Assert.NotNull(apiAttr);
+            Assert.Equal("AdminOnly", apiAttr.Policy);
         }
 
         [Fact]

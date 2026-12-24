@@ -1,81 +1,88 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { useSearchParams } from 'react-router-dom';
-import api, { downloadExcelFile, extractErrorMessage } from '../services/api';
-import { useToast } from '../context/ToastContext';
+import { downloadExcelFile, extractErrorMessage } from '../services/api';
+import {
+  deletePagedItem,
+  fetchPagedList,
+  initList,
+  selectListByEndpoint,
+  setListDebouncedSearch,
+  setListPage,
+  setListSearch,
+  syncListSearchFromUrl,
+} from '../store/slices/listsSlice';
+import { useToast } from './useToast';
 
 export default function usePagedList(endpoint, { pageSize = 10 } = {}) {
+  const dispatch = useDispatch();
   const [searchParams] = useSearchParams();
-  const initialSearch = searchParams.get('search') || '';
-
-  const [search, setSearch] = useState(initialSearch);
-  const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
-  const [pageNo, setPageNo] = useState(1);
-  const [data, setData] = useState({
-    results: [],
-    currentPage: 1,
-    totalPages: 1,
-    totalRecords: 0,
-  });
-  const [loading, setLoading] = useState(true);
+  const urlSearch = searchParams.get('search') || '';
   const { showToast } = useToast();
 
+  const listState = useSelector(selectListByEndpoint(endpoint));
+  const { items, currentPage, totalPages, totalRecords, search, debouncedSearch, pageNo, loading } =
+    listState;
+
   useEffect(() => {
-    const urlSearch = searchParams.get('search') || '';
-    if (urlSearch !== search) {
-      setSearch(urlSearch);
-      setDebouncedSearch(urlSearch);
-      setPageNo(1);
+    dispatch(initList({ endpoint, initialSearch: urlSearch }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dispatch, endpoint]);
+
+  useEffect(() => {
+    if (urlSearch && urlSearch !== search) {
+      dispatch(syncListSearchFromUrl({ endpoint, urlSearch }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
+  }, [urlSearch, endpoint, dispatch]);
 
   useEffect(() => {
+    if (search === debouncedSearch) return undefined;
     const timer = window.setTimeout(() => {
-      setDebouncedSearch(search);
-      setPageNo(1);
+      dispatch(setListDebouncedSearch({ endpoint, debouncedSearch: search }));
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [search]);
+  }, [dispatch, endpoint, search, debouncedSearch]);
 
   const loadData = useCallback(async () => {
-    try {
-      setLoading(true);
-      const { data: res } = await api.get(endpoint, {
-        params: {
-          pageNo,
-          pageSize,
-          search: debouncedSearch.trim() || undefined,
-        },
-      });
-      setData({
-        results: res?.results || [],
-        currentPage: res?.currentPage || 1,
-        totalPages: res?.totalPages || 1,
-        totalRecords: res?.totalRecords || 0,
-      });
-    } catch (err) {
-      showToast('error', extractErrorMessage(err, 'Failed to load records.'));
-    } finally {
-      setLoading(false);
+    const resultAction = await dispatch(
+      fetchPagedList({ endpoint, pageNo, pageSize, search: debouncedSearch })
+    );
+    if (fetchPagedList.rejected.match(resultAction)) {
+      showToast('error', resultAction.payload?.message || 'Failed to load records.');
     }
-  }, [endpoint, pageNo, pageSize, debouncedSearch, showToast]);
+  }, [dispatch, endpoint, pageNo, pageSize, debouncedSearch, showToast]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
 
+  const setSearch = useCallback(
+    (value) => {
+      dispatch(setListSearch({ endpoint, search: value }));
+    },
+    [dispatch, endpoint]
+  );
+
+  const setPageNo = useCallback(
+    (nextPage) => {
+      dispatch(setListPage({ endpoint, pageNo: nextPage }));
+    },
+    [dispatch, endpoint]
+  );
+
   const handleDelete = useCallback(
     async (id, itemLabel = 'record') => {
       if (!window.confirm('Are you sure you want to delete?')) return;
-      try {
-        await api.delete(`${endpoint}/${id}`);
+      const resultAction = await dispatch(deletePagedItem({ endpoint, id, itemLabel }));
+      if (deletePagedItem.fulfilled.match(resultAction)) {
         showToast('success', `${itemLabel} deleted successfully.`);
         await loadData();
-      } catch (err) {
-        showToast('error', extractErrorMessage(err, `Unable to delete ${itemLabel}.`));
+      } else {
+        showToast('error', resultAction.payload || `Unable to delete ${itemLabel}.`);
       }
     },
-    [endpoint, loadData, showToast]
+    [dispatch, endpoint, loadData, showToast]
   );
 
   const handleExport = useCallback(
@@ -90,10 +97,10 @@ export default function usePagedList(endpoint, { pageSize = 10 } = {}) {
   );
 
   return {
-    items: data.results,
-    currentPage: data.currentPage,
-    totalPages: data.totalPages,
-    totalRecords: data.totalRecords,
+    items,
+    currentPage,
+    totalPages,
+    totalRecords,
     search,
     setSearch,
     setPageNo,

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import {
   Chart as ChartJS,
@@ -10,8 +11,15 @@ import {
   Legend,
 } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
-import api, { extractErrorMessage } from '../services/api';
-import { useToast } from '../context/ToastContext';
+import { useToast } from '../hooks/useToast';
+import {
+  closeMarksheetModal,
+  fetchDashboard,
+  fetchTopperMarksheet,
+  selectDashboardState,
+  setSelectedExamType,
+  toggleShowDetails,
+} from '../store/slices/dashboardSlice';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
@@ -25,57 +33,25 @@ const EXAM_TYPES = [
 ];
 
 export default function DashboardPage() {
+  const dispatch = useDispatch();
   const { showToast } = useToast();
-  const [selectedExamType, setSelectedExamType] = useState(3);
-  const [dashboard, setDashboard] = useState(null);
-  const [results, setResults] = useState([]);
-  const [showDetails, setShowDetails] = useState(false);
-  const [loading, setLoading] = useState(true);
-
-  const [marksheetModal, setMarksheetModal] = useState({
-    open: false,
-    loading: false,
-    items: [],
-  });
-
-  const loadDashboard = useCallback(
-    async (examType) => {
-      try {
-        setLoading(true);
-        const { data } = await api.get('/api/Dashboard', {
-          params: { examType },
-        });
-        setSelectedExamType(data?.selectedExamType ?? examType);
-        setDashboard(data?.dashboard || null);
-        setResults(Array.isArray(data?.results) ? data.results : []);
-      } catch (err) {
-        showToast('error', extractErrorMessage(err, 'Failed to load dashboard data.'));
-      } finally {
-        setLoading(false);
-      }
-    },
-    [showToast]
-  );
+  const { selectedExamType, dashboard, results, showDetails, loading, marksheetModal } =
+    useSelector(selectDashboardState);
 
   useEffect(() => {
-    loadDashboard(selectedExamType);
-  }, [loadDashboard, selectedExamType]);
+    dispatch(fetchDashboard(selectedExamType)).then((resultAction) => {
+      if (fetchDashboard.rejected.match(resultAction)) {
+        showToast('error', resultAction.payload || 'Failed to load dashboard data.');
+      }
+    });
+  }, [dispatch, selectedExamType, showToast]);
 
-  const openTopperMarksheet = async (studentId, examType) => {
-    setMarksheetModal({ open: true, loading: true, items: [] });
-    try {
-      const { data } = await api.get(`/api/Dashboard/topper-marksheet/${studentId}`, {
-        params: { examType },
-      });
-      setMarksheetModal({
-        open: true,
-        loading: false,
-        items: Array.isArray(data) ? data : [],
-      });
-    } catch (err) {
-      setMarksheetModal({ open: false, loading: false, items: [] });
-      showToast('error', extractErrorMessage(err, 'Unable to load marksheet details.'));
-    }
+  const openTopperMarksheet = (studentId, examType) => {
+    dispatch(fetchTopperMarksheet({ studentId, examType })).then((resultAction) => {
+      if (fetchTopperMarksheet.rejected.match(resultAction)) {
+        showToast('error', resultAction.payload || 'Unable to load marksheet details.');
+      }
+    });
   };
 
   const summary = dashboard?.summary || {
@@ -299,7 +275,7 @@ export default function DashboardPage() {
                         className="form-control form-control-sm"
                         aria-label="Filter results by exam type"
                         value={selectedExamType}
-                        onChange={(e) => setSelectedExamType(Number(e.target.value))}
+                        onChange={(e) => dispatch(setSelectedExamType(Number(e.target.value)))}
                       >
                         {EXAM_TYPES.map((opt) => (
                           <option key={opt.value} value={opt.value}>
@@ -313,7 +289,7 @@ export default function DashboardPage() {
                       <button
                         type="button"
                         className="btn btn-sm btn-outline-secondary"
-                        onClick={() => setShowDetails((prev) => !prev)}
+                        onClick={() => dispatch(toggleShowDetails())}
                       >
                         <i className="fas fa-list mr-1" /> Details ({results.length})
                       </button>
@@ -437,7 +413,7 @@ export default function DashboardPage() {
       {marksheetModal.open && (
         <div
           className="sms-modal-backdrop"
-          onClick={() => setMarksheetModal({ open: false, loading: false, items: [] })}
+          onClick={() => dispatch(closeMarksheetModal())}
         >
           <div className="modal fade show" tabIndex={-1} role="dialog">
             <div className="modal-dialog modal-lg" onClick={(e) => e.stopPropagation()}>
@@ -450,7 +426,7 @@ export default function DashboardPage() {
                     type="button"
                     className="close"
                     aria-label="Close"
-                    onClick={() => setMarksheetModal({ open: false, loading: false, items: [] })}
+                    onClick={() => dispatch(closeMarksheetModal())}
                   >
                     <span aria-hidden="true">&times;</span>
                   </button>
@@ -519,7 +495,7 @@ export default function DashboardPage() {
                   <button
                     type="button"
                     className="btn btn-secondary"
-                    onClick={() => setMarksheetModal({ open: false, loading: false, items: [] })}
+                    onClick={() => dispatch(closeMarksheetModal())}
                   >
                     Close
                   </button>

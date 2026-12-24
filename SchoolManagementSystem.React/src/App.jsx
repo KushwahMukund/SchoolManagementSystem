@@ -1,12 +1,20 @@
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import AdminLayout from './components/AdminLayout';
 import ProtectedRoute from './components/ProtectedRoute';
-import { AuthProvider, SCREEN_IDS } from './context/AuthContext';
-import { ToastProvider } from './context/ToastContext';
+import ToastContainer from './components/ToastContainer';
+import {
+  fetchCurrentUser,
+  SCREEN_IDS,
+  selectToken,
+  selectUser,
+} from './store/slices/authSlice';
 import AccessDeniedPage from './pages/AccessDeniedPage';
 import AttendancePage from './pages/AttendancePage';
 import BroadCastFormPage from './pages/BroadCastFormPage';
 import BroadCastsPage from './pages/BroadCastsPage';
+import BulkImportPage from './pages/BulkImportPage';
 import ClassRoomFormPage from './pages/ClassRoomFormPage';
 import ClassRoomsPage from './pages/ClassRoomsPage';
 import ClassRoomStudentFormPage from './pages/ClassRoomStudentFormPage';
@@ -32,11 +40,21 @@ import TimeTableFormPage from './pages/TimeTableFormPage';
 import TimeTablesPage from './pages/TimeTablesPage';
 
 export default function App() {
+  const dispatch = useDispatch();
+  const token = useSelector(selectToken);
+  const user = useSelector(selectUser);
+
+  useEffect(() => {
+    if (token && !user) {
+      dispatch(fetchCurrentUser());
+    }
+  }, [dispatch, token, user]);
+
   return (
-    <ToastProvider>
-      <AuthProvider>
-        <BrowserRouter>
-          <Routes>
+    <>
+      <ToastContainer />
+      <BrowserRouter>
+        <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
@@ -311,6 +329,15 @@ export default function App() {
               />
 
               <Route
+                path="/bulk-import"
+                element={
+                  <ProtectedRoute adminOnly>
+                    <BulkImportPage />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
                 path="/role-management"
                 element={
                   <ProtectedRoute adminOnly>
@@ -323,7 +350,6 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
-      </AuthProvider>
-    </ToastProvider>
+      </>
   );
 }

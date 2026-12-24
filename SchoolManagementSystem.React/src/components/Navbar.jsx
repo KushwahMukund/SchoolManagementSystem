@@ -1,39 +1,33 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 import * as signalR from '@microsoft/signalr';
-import api from '../services/api';
-import { useAuth } from '../context/AuthContext';
-import { useToast } from '../context/ToastContext';
+import { useAuth } from '../hooks/useAuth';
+import { useToast } from '../hooks/useToast';
+import {
+  fetchActiveBroadcasts,
+  receiveBroadcast,
+  selectBroadcasts,
+} from '../store/slices/broadcastsSlice';
+import {
+  closeBroadcastDropdown,
+  selectBroadcastDropdownOpen,
+  toggleBroadcastDropdown,
+} from '../store/slices/uiSlice';
 
 export default function Navbar({ onToggleSidebar, onOpenChatbot }) {
+  const dispatch = useDispatch();
   const { token, logout } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
-  const [broadcasts, setBroadcasts] = useState([]);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const broadcasts = useSelector(selectBroadcasts);
+  const dropdownOpen = useSelector(selectBroadcastDropdownOpen);
   const dropdownRef = useRef(null);
 
   useEffect(() => {
-    let mounted = true;
-
-    async function loadActiveBroadcasts() {
-      try {
-        const { data } = await api.get('/api/BroadCasts/active');
-        if (mounted && Array.isArray(data)) {
-          setBroadcasts(data);
-        }
-      } catch {
-        // Ignore initial broadcast load failures
-      }
-    }
-
-    loadActiveBroadcasts();
-
-    return () => {
-      mounted = false;
-    };
-  }, []);
+    dispatch(fetchActiveBroadcasts());
+  }, [dispatch]);
 
   useEffect(() => {
     if (!token) return undefined;
@@ -48,13 +42,7 @@ export default function Navbar({ onToggleSidebar, onOpenChatbot }) {
 
     connection.on('ReceiveBroadCast', (payload) => {
       if (!payload) return;
-      const incoming = {
-        broadCastId: payload.broadCastId || Date.now(),
-        message: payload.message || '',
-        priority: payload.priority ?? 3,
-        completeTime: payload.completeTime || 'Just now',
-      };
-      setBroadcasts((prev) => [incoming, ...prev]);
+      dispatch(receiveBroadcast(payload));
 
       const priorityLabel = payload.priorityLabel ? `[${payload.priorityLabel}] ` : '';
       const toastType = payload.priority === 1 ? 'warning' : 'info';
@@ -68,17 +56,17 @@ export default function Navbar({ onToggleSidebar, onOpenChatbot }) {
     return () => {
       connection.stop().catch(() => {});
     };
-  }, [token, showToast]);
+  }, [dispatch, token, showToast]);
 
   useEffect(() => {
     function handleOutsideClick(e) {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-        setDropdownOpen(false);
+        dispatch(closeBroadcastDropdown());
       }
     }
     document.addEventListener('mousedown', handleOutsideClick);
     return () => document.removeEventListener('mousedown', handleOutsideClick);
-  }, []);
+  }, [dispatch]);
 
   const handleLogout = (e) => {
     e.preventDefault();
@@ -138,7 +126,7 @@ export default function Navbar({ onToggleSidebar, onOpenChatbot }) {
             aria-expanded={dropdownOpen}
             onClick={(e) => {
               e.preventDefault();
-              setDropdownOpen((prev) => !prev);
+              dispatch(toggleBroadcastDropdown());
             }}
           >
             <i className="far fa-comments" />
@@ -156,7 +144,7 @@ export default function Navbar({ onToggleSidebar, onOpenChatbot }) {
                     <Link
                       to="/broadcasts"
                       className="dropdown-item"
-                      onClick={() => setDropdownOpen(false)}
+                      onClick={() => dispatch(closeBroadcastDropdown())}
                     >
                       <div className="media">
                         <img
@@ -182,7 +170,7 @@ export default function Navbar({ onToggleSidebar, onOpenChatbot }) {
             <Link
               to="/broadcasts"
               className="dropdown-item dropdown-footer"
-              onClick={() => setDropdownOpen(false)}
+              onClick={() => dispatch(closeBroadcastDropdown())}
             >
               See All Messages
             </Link>
